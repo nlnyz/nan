@@ -5,6 +5,9 @@
 
 **刘冉楠** ｜ 城乡规划 ｜ 24 城乡规划（本）1 班 ｜ 2024 级
 
+**在线地址：<https://nlnyz.github.io/nan/>**
+链接对照表（含可直接复制的新旧地址映射）：<https://nlnyz.github.io/nan/links.html>
+
 ---
 
 ## 目录
