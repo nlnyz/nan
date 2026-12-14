@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>东苑食堂 · 一层三维模型</title>
+  <link rel="stylesheet" href="libs/potree/potree.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="mark" aria-hidden="true">东</div>
+    <div><h1>东苑食堂</h1><p>一层三维模型</p></div>
+    <span class="source">CAD 设计图复原</span>
+  </header>
+  <main>
+    <section class="viewport" aria-label="三维模型">
+      <div id="potree_render_area"></div>
+      <div class="views" aria-label="视角">
+        <button id="orbit" type="button" aria-pressed="true">轴测</button>
+        <button id="top" type="button" aria-pressed="false">俯视</button>
+        <button id="reset" type="button">复位</button>
+      </div>
+      <p id="status" role="status">正在加载模型…</p>
+      <p class="mouse">左键旋转 · 右键平移 · 滚轮缩放</p>
+    </section>
+    <aside>
+      <h2>模型图层</h2>
+      <div id="layers"></div>
+      <div class="notes">
+        <h2>模型说明</h2>
+        <p>平面位置依据一层装修图。部分竖向尺寸按说明中的假设建模。</p>
+        <a href="model.glb" download="东苑食堂一层.glb">下载 GLB 模型 ↓</a>
+        <a href="说明.txt" target="_blank" rel="noopener">查看图纸依据和建模说明 ↗</a>
+      </div>
+    </aside>
+  </main>
+  <script src="libs/jquery/jquery-3.1.1.min.js"></script>
+  <script src="libs/spectrum/spectrum.js"></script>
+  <script src="libs/perfect-scrollbar/js/perfect-scrollbar.jquery.js"></script>
+  <script src="libs/jquery-ui/jquery-ui.min.js"></script>
+  <script src="libs/three.js/build/three.min.js"></script>
+  <script src="libs/other/BinaryHeap.js"></script>
+  <script src="libs/tween/tween.min.js"></script>
+  <script src="libs/d3/d3.js"></script>
+  <script src="libs/proj4/proj4.js"></script>
+  <script src="libs/openlayers3/ol.js"></script>
+  <script src="libs/i18next/i18next.js"></script>
+  <script src="libs/jstree/jstree.js"></script>
+  <script src="libs/potree/potree.js"></script>
+  <script src="libs/plasio/js/laslaz.js"></script>
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>
