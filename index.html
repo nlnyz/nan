@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317607a'/%3E%3Ctext x='16' y='23' font-size='17' fill='%23ffffff' text-anchor='middle' font-family='sans-serif'%3E%E9%A1%B9%3C/text%3E%3C/svg%3E">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目先导课 · 课堂作业部署索引</title>
+<style>
+  :root{
+    --bg:#f4f7fa; --card:#ffffff; --ink:#16212b; --ink2:#5d6f80; --line:#e2e9f0;
+    --brand:#17607a; --brand2:#0f8f86; --soft:#e9f4f7; --tag:#f0f4f8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:linear-gradient(135deg,#17607a 0%,#0f8f86 100%);color:#fff;
+         padding:52px 24px 46px}
+  .wrap{max-width:1180px;margin:0 auto}
+  header h1{margin:0 0 12px;font-size:29px;letter-spacing:.6px;font-weight:700}
+  header .lede{margin:0;opacity:.9;font-size:15px;max-width:720px}
+  .who{display:flex;gap:26px;flex-wrap:wrap;margin:26px 0 0;font-size:13.5px;opacity:.92}
+  .who span b{font-weight:600}
+  .stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
+  .stat{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+        border-radius:9px;padding:9px 17px;font-size:13px}
+  .stat b{font-size:18px;font-weight:700;margin-right:4px}
+  main{max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+  .group{margin-bottom:44px}
+  .group > h2{font-size:17px;margin:0 0 4px;color:var(--brand);letter-spacing:.4px}
+  .group > p{margin:0 0 20px;color:var(--ink2);font-size:13.5px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(325px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:13px;
+        padding:22px 22px 18px;display:flex;flex-direction:column;
+        box-shadow:0 1px 2px rgba(20,50,70,.045);transition:.18s}
+  .card:hover{box-shadow:0 8px 26px rgba(20,50,70,.11);transform:translateY(-2px);
+              border-color:#cfe0e9}
+  .card h3{margin:0 0 8px;font-size:16.5px;line-height:1.4;font-weight:650}
+  .card h3 a{color:var(--ink);text-decoration:none}
+  .card h3 a:hover{color:var(--brand)}
+  .card .desc{margin:0 0 15px;font-size:13.5px;color:var(--ink2);flex:1}
+  .tags{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+  .tag{background:var(--tag);color:#41586b;border-radius:5px;padding:3px 9px;
+       font-size:11.5px;letter-spacing:.3px}
+  .tag.k{background:var(--soft);color:#136070}
+  .card .go{display:inline-flex;align-items:center;gap:6px;color:var(--brand);
+            text-decoration:none;font-size:13.5px;font-weight:600;margin-bottom:10px}
+  .card .go:hover{gap:10px}
+  .card .src{font-size:11.5px;color:#93a4b3;border-top:1px dashed var(--line);
+             padding-top:10px;word-break:break-all}
+  .card .src a{color:#93a4b3;text-decoration:none}
+  .card .src a:hover{color:var(--brand);text-decoration:underline}
+  footer{border-top:1px solid var(--line);margin-top:20px;padding:26px 24px 50px;
+         color:var(--ink2);font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>项目先导课 · 课堂作业部署索引</h1>
+    <p class="lede">本页汇总本课程此前所有带网址的课堂作业，全部以静态页面的形式部署在 GitHub Pages 上，可直接点击查看，无需登录。</p>
+    <div class="who">
+      <span>姓名 <b>刘冉楠</b></span>
+      <span>专业 <b>城乡规划</b></span>
+      <span>班级 <b>24 城乡规划（本）1 班</b></span>
+      <span>年级 <b>2024 级</b></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>13</b>项作业</div>
+      <div class="stat"><b>4</b>类形态</div>
+      <div class="stat"><b>3</b>个三维场景</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="group">
+    <h2>一 · 三维模型与空间导览</h2>
+    <p>基于实拍与 CAD 图纸重建的校园与食堂空间，浏览器内实时渲染，可自由旋转、缩放。</p>
+    <div class="grid">
+
+      <article class="card">
+        <h3><a href="./haikou-campus-3d/">海口经济学院 · 三维校园</a></h3>
+        <p class="desc">整座校园的三维模型，含建筑体量、道路与场地关系，用于理解校园空间格局。</p>
+        <div class="tags"><span class="tag k">三维</span><span class="tag">校园</span><span class="tag">WebGL</span></div>
+        <a class="go" href="./haikou-campus-3d/">进入查看 →</a>
+        <div class="src">原址：workbuddy.link/p/wb5SeL8gV7CeLNr21nwCrF</div>
+      </article>
+
+      <article class="card">
+        <h3><a href="./haikou-pano/">海口校园 · 全景漫游</a></h3>
+        <p class="desc">基于实景照片拼接的全景场景，可在节点间漫游，作为三维模型的实景对照。</p>
+        <div class="tags"><span class="tag k">全景</span><span class="tag">漫游</span></div>
+        <a class="go" href="./haikou-pano/">进入查看 →</a>
+        <div class="src">原址：workbuddy.link/p/d3UFCryYr01EE1Gm6PHQQ0</div>
+      </article>
+
+      <article class="card">
+        <h3><a href="./canteen-3d/">东苑食堂 · 整栋三维导览</a></h3>
+        <p class="desc">依据一层、三层 CAD 图纸与 360 余张实拍照片重建；二层无图纸，按上下层样式平面估建并明确标注。含底座、CAD 对照与 SKP 模型下载。</p>
+        <div class="tags"><span class="tag k">三维</span><span class="tag">三层</span><span class="tag">CAD 复原</span><span class="tag">含源文件</span></div>
+        <a class="go" href="./canteen-3d/">进入查看 →</a>
+        <div class="src">原址：dongyuan-canteen-floor-one.rannan0219.chatgpt.site/building/</div>
+      </article>
+
+      <article class="card">
+        <h3><a href="./canteen-floor-one/">东苑食堂 · 楼层分层导览</a></h3>
+        <p class="desc">先看三层拼合的整栋模型，再逐层进入查看各层店铺与菜单。含冬季雪景、分层展开与单层剖视。</p>
+        <div class="tags"><span class="tag k">三维</span><span class="tag">分层</span><span class="tag">整栋拼合</span></div>
+        <a class="go" href="./canteen-floor-one/">进入查看 →</a>
+        <div class="src">原址：dongyuan-canteen-floor-one.rannan0219.chatgpt.site</div>
+      </article>
+
+      <article class="card">
+        <h3><a href="./canteen-1f-3d/">东苑食堂 · 一层三维（独立版）</a></h3>
+        <p class="desc">一层单独成页的版本，聚焦档口分布、餐位与通道关系。原站点需登录，此处为公开可访问的部署副本。</p>
+        <div class="tags"><span class="tag k">三维</span><span class="tag">一层</span></div>
+        <a class="go" href="./canteen-1f-3d/">进入查看 →</a>
+        <div class="src">原址：dongyuan-canteen-1f-3d.rannan0219.chatgpt.site</div>
+      </article>
+
+      <article class="card">
+        <h3><a href="./canteen-1f-astral3d/">东苑食堂 · 一层 Astral3D 编辑工程</a></h3>
+        <p class="desc">可交互编辑的三维场景工程包，可查看构件层级、量测与剖切。编辑器需服务端支持，静态托管下建议本地启动查看。</p>
+        <div class="tags"><span class="tag k">三维</span><span class="tag">可编辑</span><span class="tag">需本地启动</span></div>
+        <a class="go" href="./canteen-1f-astral3d/">查看说明 →</a>
+        <div class="src">原址：dongyuan-canteen-1f-astral3d.rannan0219.chatgpt.site</div>
+      </article>
+
+      <article class="card">
+        <h3><a href="./canteen-1f-chili3d/">东苑食堂 · 一层 Chili3D 位置校对</a></h3>
+        <p class="desc">用于核对档口与构件位置的校对视图，标出各摊位的相对坐标，辅助现场复核。</p>
+        <div class="tags"><span class="tag k">三维</span><span class="tag">校对</span><span class="tag">单页</span></div>
+        <a class="go" href="./canteen-1f-chili3d/">进入查看 →</a>
+        <div class="src">原址：dongyuan-canteen-1f-chili3d.rannan0219.chatgpt.site</div>
+      </article>
+
+      <article class="card">
+        <h3><a href="./nanyang-street-3d/">南洋小街 · 北侧街巷三维</a></h3>
+        <p class="desc">南洋风情街北侧街巷的步行漫游场景，配合店铺实拍照片，还原骑楼界面与街道尺度。</p>
+        <div class="tags"><span class="tag k">三维</span><span class="tag">街巷</span><span class="tag">漫游</span></div>
+        <a class="go" href="./nanyang-street-3d/">进入查看 →</a>
+        <div class="src">原址：haijing-nanyang-3d.rannan0219.chatgpt.site</div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>二 · 调研数据与清单</h2>
+    <p>围绕东苑食堂与南洋小吃街的实地调研，整理字段、流程与价目信息。</p>
+    <div class="grid">
+
+      <article class="card">
+        <h3><a href="./nanyang-survey/">南洋小吃街 · 调研数据表</a></h3>
+        <p class="desc">九个工作表：调研流程、字段字典、商铺业态普查、人流活动观测、空间环境设施、访谈记录、影像登记与收工自检。提供 xlsx 原表与全量导出。</p>
+        <div class="tags"><span class="tag k">数据表</span><span class="tag">9 个工作表</span><span class="tag">可下载</span></div>
+        <a class="go" href="./nanyang-survey/">进入查看 →</a>
+        <div class="src">原址：workbuddy.cn/space/d/UwsWwnzDzIcVHI7iioXHwf</div>
+      </article>
+
+      <article class="card">
+        <h3><a href="./canteen-features/">东苑食堂 · 功能清单</a></h3>
+        <p class="desc">梳理食堂空间应具备的功能模块与使用场景，作为三维重建与小程序原型的需求依据。</p>
+        <div class="tags"><span class="tag k">清单</span><span class="tag">需求</span></div>
+        <a class="go" href="./canteen-features/">进入查看 →</a>
+        <div class="src">原址：workbuddy.link/p/0NXEPexoMELZu74nH3bLqj</div>
+      </article>
+
+      <article class="card">
+        <h3><a href="./canteen-menu/">东苑食堂 · 菜单价目</a></h3>
+        <p class="desc">各档口菜品与价格整理，用于分析食堂的业态构成与消费区间。</p>
+        <div class="tags"><span class="tag k">价目</span><span class="tag">业态</span></div>
+        <a class="go" href="./canteen-menu/">进入查看 →</a>
+        <div class="src">原址：workbuddy.link/p/r4zxNdaVCVNyRAJMggXiu4</div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>三 · 交互作品</h2>
+    <p>课程中完成的交互与动态图形作品。</p>
+    <div class="grid">
+
+      <article class="card">
+        <h3><a href="./gesture-magic/">手势魔法盒</a></h3>
+        <p class="desc">调用摄像头识别手势的交互页面，用手势触发画面效果，探索无接触交互的可能。</p>
+        <div class="tags"><span class="tag k">交互</span><span class="tag">手势识别</span><span class="tag">单页</span></div>
+        <a class="go" href="./gesture-magic/">进入查看 →</a>
+        <div class="src">原址：workbuddy.cn/space/d/8stzdWf1vOHric215BpMqs</div>
+      </article>
+
+      <article class="card">
+        <h3><a href="./reel/">Motion Reel · 15 秒动态图形</a></h3>
+        <p class="desc">纯代码渲染的动态图形作品集，八个镜头一气呵成，1080p / 60fps，无外部素材。</p>
+        <div class="tags"><span class="tag k">视频</span><span class="tag">60fps</span><span class="tag">代码渲染</span></div>
+        <a class="go" href="./reel/">进入查看 →</a>
+        <div class="src">原址：workbuddy.cn/space/d/Xj6bVKB7xlYAOqTA69YrB1</div>
+      </article>
+
+    </div>
+  </section>
+
+  <footer>
+    项目先导课 · 课堂作业归档 ｜ 刘冉楠 ｜ 24 城乡规划（本）1 班 ｜ 2024 级
+  </footer>
+</main>
+</body>
+</html>

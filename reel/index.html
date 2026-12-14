@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317607a'/%3E%3Ctext x='16' y='23' font-size='17' fill='%23ffffff' text-anchor='middle' font-family='sans-serif'%3E%E9%A1%B9%3C/text%3E%3C/svg%3E">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion Reel · 15 秒动态图形作品集</title>
+<style>
+  :root{--bg:#0f1216;--panel:#171c22;--ink:#eef2f6;--ink2:#9aa8b6;--line:#252d36;--accent:#4ecdc4}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:34px 20px 70px}
+  .back{color:var(--ink2);text-decoration:none;font-size:14px;display:inline-block;margin-bottom:22px}
+  .back:hover{color:var(--accent)}
+  h1{font-size:25px;margin:0 0 6px;letter-spacing:.5px}
+  .sub{color:var(--ink2);font-size:14px;margin:0 0 26px}
+  .player{background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+          box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  video{display:block;width:100%;height:auto;background:#000}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 0}
+  .meta span{background:var(--panel);border:1px solid var(--line);border-radius:7px;
+             padding:6px 13px;font-size:13px;color:var(--ink2)}
+  .meta b{color:var(--ink);font-weight:600}
+  .download{display:inline-block;margin-top:22px;background:var(--accent);color:#0f1216;
+            text-decoration:none;padding:11px 22px;border-radius:9px;font-weight:600;font-size:14px}
+  .download:hover{filter:brightness(1.1)}
+  .shots{margin-top:38px;background:var(--panel);border:1px solid var(--line);
+         border-radius:12px;padding:22px 26px}
+  .shots h2{font-size:16px;margin:0 0 14px;color:var(--accent)}
+  .shots ol{margin:0;padding-left:22px;color:var(--ink2);font-size:14px}
+  .shots li{margin:7px 0}
+  .shots li b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← 返回作业总览</a>
+  <h1>Motion Reel · 15 秒动态图形作品集</h1>
+  <p class="sub">纯代码渲染，无外部素材 · 1920×1080 @ 60fps · 128 BPM</p>
+
+  <div class="player">
+    <video src="reel-with-music-1080p.mp4" controls autoplay muted loop playsinline
+           poster=""></video>
+  </div>
+
+  <div class="meta">
+    <span>时长 <b>15.000 s</b></span>
+    <span>分辨率 <b>1920 × 1080</b></span>
+    <span>帧率 <b>60 fps</b></span>
+    <span>帧数 <b>900</b></span>
+    <span>音轨 <b>128 BPM</b></span>
+  </div>
+
+  <a class="download" href="reel-with-music-1080p.mp4" download>下载 1080p 成片</a>
+
+  <div class="shots">
+    <h2>八个镜头</h2>
+    <ol>
+      <li><b>IGNITE</b> — 开场仪器启动</li>
+      <li><b>KINETIC TYPE</b> — 穿过 O 字腔转场</li>
+      <li><b>图形拼贴</b></li>
+      <li><b>3D 场景</b></li>
+      <li><b>流体融球</b></li>
+      <li><b>粒子聚字</b></li>
+      <li><b>DISTORT</b> — 折射 / 色散 / 条带</li>
+      <li><b>FINALE</b> — 字标锁定</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

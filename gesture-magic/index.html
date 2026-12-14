@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNWVlYWQ0Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzgxOGNmOCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiMwYzEwMTgiLz4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPHBhdGggZD0iTTIwIDM0VjE4YTMgMyAwIDAgMSA2IDB2MTQiLz4KICAgIDxwYXRoIGQ9Ik0yNiAzMlYxM2EzIDMgMCAwIDEgNiAwdjE5Ii8+CiAgICA8cGF0aCBkPSJNMzIgMzJWMTRhMyAzIDAgMCAxIDYgMHYxOCIvPgogICAgPHBhdGggZD0iTTM4IDMzVjE5YTMgMyAwIDAgMSA2IDB2MjAiLz4KICAgIDxwYXRoIGQ9Ik0yMCAzNHY2YTEzIDEzIDAgMCAwIDEzIDEzaDJhMTMgMTMgMCAwIDAgOS00bDUtNmEzLjIgMy4yIDAgMCAwLTUtNGwtMyAzIi8+CiAgPC9nPgo8L3N2Zz4=" />
+<title>手势魔法盒 · 摄像头手势识别</title>
+<!-- 单文件版：可直接双击用 Chrome/Edge 打开，无需本地服务器 -->
+<meta name="description" content="打开摄像头，用手势点亮爱心、放烟花、按快门。👍 点赞 / ✌️ 比耶 / 👌 快门 / ✊ 冻结，10 种手势实时识别，全部在本机浏览器完成，画面不上传。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="手势魔法盒 · 摄像头手势识别" />
+<meta property="og:description" content="对着摄像头比个 👍 试试：爱心、烟花、快门、冻结画面，10 种手势实时识别，画面不上传。" />
+<meta name="theme-color" content="#080a10" />
+<style>
+  :root{
+    --bg:#080a10;
+    --bg-2:#0d1018;
+    --card:rgba(255,255,255,.045);
+    --card-strong:rgba(255,255,255,.07);
+    --line:rgba(255,255,255,.09);
+    --line-strong:rgba(255,255,255,.16);
+    --text:#eef2ff;
+    --muted:#8b93a7;
+    --dim:#5d6478;
+    --a1:#5eead4;
+    --a2:#818cf8;
+    --a3:#f472b6;
+    --ok:#4ade80;
+    --warn:#fbbf24;
+    --bad:#f87171;
+    --r:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(1100px 620px at 12% -12%, rgba(129,140,248,.20), transparent 62%),
+      radial-gradient(900px 560px at 96% 4%, rgba(94,234,212,.13), transparent 58%),
+      radial-gradient(760px 520px at 52% 112%, rgba(244,114,182,.10), transparent 62%),
+      var(--bg);
+    color:var(--text);
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,-apple-system,sans-serif;
+    min-height:100%;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(circle at 50% 20%,#000 20%,transparent 78%);
+  }
+  .app{position:relative;z-index:1;max-width:1560px;margin:0 auto;padding:20px 22px 22px}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:11px;font-size:18px;font-weight:700;letter-spacing:.3px}
+  .brand .glyph{
+    width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;
+    background:linear-gradient(145deg,rgba(94,234,212,.22),rgba(129,140,248,.26));
+    border:1px solid rgba(129,140,248,.36);
+    box-shadow:0 0 22px -6px rgba(129,140,248,.7);
+  }
+  .brand small{font-weight:500;color:var(--dim);font-size:11.5px;letter-spacing:1.4px;margin-left:2px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{
+    font-size:11.5px;color:var(--muted);padding:6px 11px;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);white-space:nowrap;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .badge b{color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
+  .badge.live{border-color:rgba(74,222,128,.35);color:#b9f6ca}
+  .badge.live .pulse{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:pulse 1.8s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 7px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+
+  /* ---------- layout ---------- */
+  main{display:grid;grid-template-columns:minmax(0,1fr) 376px;gap:16px;align-items:start}
+  @media (max-width:1120px){ main{grid-template-columns:1fr} }
+
+  /* ---------- stage ---------- */
+  .stage-wrap{display:flex;flex-direction:column;gap:12px;min-width:0;justify-content:center}
+  .stage{
+    position:relative;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;
+    background:#04060a;border:1px solid var(--line-strong);
+    box-shadow:0 30px 70px -34px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.06);
+    isolation:isolate;
+  }
+  .stage video,.stage canvas.layer{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .stage video{object-fit:cover;transform:scaleX(-1)}
+  .stage.mirror-off video{transform:none}
+  #overlay{pointer-events:none}
+  #fx{pointer-events:none}
+  @media (min-width:1121px){
+    .app{min-height:100vh;display:flex;flex-direction:column}
+    main{flex:1;min-height:0}
+    .stage-wrap{height:100%}
+  }
+  .stage::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+    background:radial-gradient(120% 90% at 50% 50%,transparent 52%,rgba(0,0,0,.42) 100%);
+  }
+
+  /* HUD */
+  .hud{position:absolute;z-index:4;pointer-events:none}
+  .hud-tl{top:14px;left:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+  .hud-tr{top:14px;right:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  .hud-bl{bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+  .gesture-pill{
+    display:flex;align-items:center;gap:10px;padding:8px 15px 8px 11px;border-radius:14px;
+    background:rgba(9,12,20,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line-strong);transition:.18s;
+  }
+  .gesture-pill .g-emoji{font-size:26px;line-height:1;filter:drop-shadow(0 3px 10px rgba(0,0,0,.6))}
+  .gesture-pill .g-name{font-size:15px;font-weight:700;letter-spacing:.3px}
+  .gesture-pill .g-sub{font-size:11px;color:var(--muted);margin-top:1px}
+  .combo{
+    display:flex;align-items:baseline;gap:7px;padding:9px 14px;border-radius:14px;
+    background:rgba(244,60,110,.14);border:1px solid rgba(244,60,110,.4);
+    color:#ffa8bd;font-size:12px;backdrop-filter:blur(14px);
+  }
+  .combo b{font-size:22px;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .mini-stat{
+    font-size:11.5px;color:var(--muted);padding:6px 11px;border-radius:10px;
+    background:rgba(9,12,20,.6);border:1px solid var(--line);backdrop-filter:blur(12px);
+    font-variant-numeric:tabular-nums;
+  }
+  .mini-stat b{color:var(--text);font-weight:600}
+  .bars{display:flex;flex-direction:column;gap:6px;width:196px;padding:11px 13px;border-radius:14px;background:rgba(9,12,20,.62);border:1px solid var(--line);backdrop-filter:blur(14px)}
+  .bar-row{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--muted)}
+  .bar-row span:first-child{width:44px;flex:none;letter-spacing:.5px}
+  .bar-track{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+  .bar-fill{height:100%;width:0%;border-radius:99px;transition:width .12s linear}
+  .bar-row b{width:34px;text-align:right;color:var(--text);font-variant-numeric:tabular-nums;font-size:10.5px}
+  .bar-fill.conf{background:linear-gradient(90deg,#5eead4,#818cf8)}
+  .bar-fill.stab{background:linear-gradient(90deg,#fbbf24,#f472b6)}
+
+  /* freeze overlay */
+  .freeze{position:absolute;inset:0;z-index:5;display:none;place-items:center;background:rgba(4,6,10,.55);backdrop-filter:blur(2px)}
+  .freeze.on{display:grid}
+  .freeze canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72}
+  .freeze-tag{
+    position:relative;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;letter-spacing:.4px;
+    background:rgba(9,12,20,.82);border:1px solid rgba(160,160,255,.5);color:#c7c9ff;
+    box-shadow:0 0 34px -8px rgba(129,140,248,.7);
+  }
+  .toast{
+    position:absolute;left:50%;top:56%;transform:translate(-50%,0) scale(.92);z-index:6;
+    padding:11px 22px;border-radius:14px;font-size:14px;font-weight:700;letter-spacing:.5px;
+    background:rgba(9,12,20,.84);border:1px solid var(--line-strong);color:#fff;
+    opacity:0;pointer-events:none;transition:.22s cubic-bezier(.2,.9,.3,1.4);
+    box-shadow:0 18px 44px -18px rgba(0,0,0,.9);white-space:nowrap;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,-8px) scale(1)}
+
+  /* start / error panel */
+  .veil{
+    position:absolute;inset:0;z-index:7;display:grid;place-items:center;padding:24px;
+    background:radial-gradient(circle at 50% 42%,rgba(24,29,46,.995),rgba(5,7,12,1));
+    text-align:center;overflow:auto;
+  }
+  .veil.hide{display:none}
+  .veil .inner{max-width:520px;display:flex;flex-direction:column;align-items:center;gap:14px}
+  .veil .ico{font-size:44px;line-height:1;filter:drop-shadow(0 8px 22px rgba(129,140,248,.5))}
+  .veil h2{font-size:22px;letter-spacing:.4px}
+  .veil p{font-size:13px;line-height:1.75;color:var(--muted)}
+  .veil .hint{font-size:11.5px;color:var(--dim);line-height:1.7}
+  .btn{
+    appearance:none;border:0;cursor:pointer;font-family:inherit;font-weight:600;font-size:13.5px;
+    color:#06131a;padding:12px 26px;border-radius:13px;letter-spacing:.4px;
+    background:linear-gradient(135deg,#5eead4,#7dd3fc 55%,#a5b4fc);
+    box-shadow:0 14px 30px -14px rgba(94,234,212,.85);transition:.16s;
+  }
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+  .btn:active{transform:translateY(0)}
+  .btn.ghost{
+    background:var(--card);color:var(--text);border:1px solid var(--line-strong);box-shadow:none;
+  }
+  .btn.ghost:hover{background:var(--card-strong)}
+  .loader{width:190px;height:4px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+  .loader i{display:block;height:100%;width:36%;border-radius:99px;background:linear-gradient(90deg,#5eead4,#a5b4fc);animation:slide 1.15s infinite ease-in-out}
+  @keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
+  .prog{display:none;width:250px;flex-direction:column;gap:7px;align-items:center}
+  .prog.on{display:flex}
+  .prog .track{width:100%;height:5px;border-radius:99px;background:rgba(255,255,255,.11);overflow:hidden}
+  .prog .track i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#5eead4,#7dd3fc,#a5b4fc);transition:width .25s ease-out;box-shadow:0 0 14px rgba(94,234,212,.7)}
+  .prog .txt{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.4px}
+
+  /* stage toolbar */
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tbtn{
+    appearance:none;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:500;color:var(--muted);
+    padding:9px 14px;border-radius:11px;background:var(--card);border:1px solid var(--line);
+    display:inline-flex;align-items:center;gap:7px;transition:.15s;
+  }
+  .tbtn:hover{color:var(--text);background:var(--card-strong);border-color:var(--line-strong)}
+  .tbtn[aria-pressed="true"]{color:#a7f3d0;border-color:rgba(94,234,212,.45);background:rgba(94,234,212,.11)}
+  .tbtn .k{font-size:10px;color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:0 4px;line-height:15px}
+  .spacer{flex:1}
+
+  /* ---------- panel ---------- */
+  .panel{
+    display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 148px);overflow:auto;padding-right:2px;
+    -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),rgba(0,0,0,.15) 100%);
+    mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),rgba(0,0,0,.15) 100%);
+  }
+  .panel::-webkit-scrollbar{width:7px}
+  .panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.13);border-radius:99px}
+  .card{
+    background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.022));
+    border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;
+    box-shadow:0 20px 44px -34px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .card-head h3{font-size:12px;font-weight:600;letter-spacing:1.6px;color:var(--dim);text-transform:uppercase}
+  .card-head .tagl{font-size:10.5px;color:var(--dim);letter-spacing:.4px}
+
+  /* current gesture card */
+  .now{display:flex;align-items:center;gap:15px}
+  .now .big{
+    width:76px;height:76px;flex:none;border-radius:20px;display:grid;place-items:center;font-size:38px;
+    background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.16),rgba(255,255,255,.03));
+    border:1px solid var(--line-strong);transition:.25s;line-height:1;
+  }
+  .now .meta{min-width:0;flex:1}
+  .now .meta .nm{font-size:23px;font-weight:800;letter-spacing:.5px;line-height:1.2}
+  .now .meta .ds{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.55}
+  .conf-line{display:flex;align-items:center;gap:8px;margin-top:11px}
+  .conf-line .track{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+  .conf-line .fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#5eead4,#818cf8);transition:width .14s linear}
+  .conf-line em{font-style:normal;font-size:11px;color:var(--muted);width:40px;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* mapping list */
+  .map{display:flex;flex-direction:column;gap:2px}
+  .map-item{
+    display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:10px;transition:.16s;
+    border:1px solid transparent;
+  }
+  .map-item .e{font-size:16px;width:22px;text-align:center;flex:none;line-height:1}
+  .map-item .n{font-size:12.5px;color:#cfd6e6;flex:none;width:78px;font-weight:500}
+  .map-item .d{font-size:11.5px;color:var(--dim);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .map-item.on{
+    background:linear-gradient(90deg,rgba(94,234,212,.14),rgba(129,140,248,.07));
+    border-color:rgba(94,234,212,.3);
+  }
+  .map-item.on .n{color:#fff}
+  .map-item.on .d{color:#a5efe0}
+  .map-item .hit{font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums;flex:none;min-width:16px;text-align:right}
+  .map-item.on .hit{color:#5eead4}
+
+  /* history */
+  .hist{display:flex;flex-direction:column;gap:7px;min-height:34px}
+  .hist-empty{font-size:12px;color:var(--dim);line-height:1.7}
+  .hrow{display:flex;align-items:center;gap:9px;font-size:12px;animation:slideIn .26s ease-out}
+  @keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+  .hrow .he{font-size:14px;width:18px;text-align:center;flex:none;line-height:1}
+  .hrow .hn{color:#d8dfee;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hrow .ht{color:var(--dim);font-size:10.5px;font-variant-numeric:tabular-nums;flex:none}
+  .hrow .hdot{width:4px;height:4px;border-radius:50%;background:rgba(94,234,212,.75);flex:none}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat{padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .stat .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.4px;line-height:1.1}
+  .stat .l{font-size:10.5px;color:var(--dim);margin-top:3px;letter-spacing:.5px}
+
+  /* settings */
+  .set{display:flex;flex-direction:column;gap:2px}
+  .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px;border-radius:8px}
+  .srow .sl{font-size:12.5px;color:#cfd6e6;display:flex;align-items:center;gap:8px}
+  .srow .sl span{font-size:10.5px;color:var(--dim)}
+  .sw{width:40px;height:22px;border-radius:99px;background:rgba(255,255,255,.13);border:1px solid var(--line);position:relative;cursor:pointer;flex:none;transition:.18s}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#8b93a7;transition:.18s}
+  .sw[data-on="1"]{background:rgba(94,234,212,.28);border-color:rgba(94,234,212,.55)}
+  .sw[data-on="1"]::after{left:20px;background:#5eead4}
+  .togglerow{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    font-size:11.5px;padding:6px 11px;border-radius:9px;cursor:pointer;color:var(--muted);
+    background:rgba(255,255,255,.04);border:1px solid var(--line);transition:.15s;user-select:none;
+  }
+  .chip:hover{color:var(--text)}
+  .chip[data-on="1"]{color:#06131a;background:linear-gradient(135deg,#5eead4,#a5b4fc);border-color:transparent;font-weight:600}
+
+  footer{margin-top:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--dim);line-height:1.7}
+  .wx-tip{
+    display:none;font-size:11.5px;line-height:1.6;color:#ffe0a3;text-align:left;
+    background:rgba(251,191,36,.11);border:1px solid rgba(251,191,36,.34);
+    padding:9px 13px;border-radius:11px;max-width:420px;
+  }
+  .wx-tip b{color:#fbbf24}
+
+  /* ---------- 手机 ---------- */
+  @media (max-width:680px){
+    .app{padding:12px 12px 16px}
+    .brand{font-size:16px}
+    .brand small{display:none}
+    .badges #bdHands,.badges #bdFps{display:none}
+    header{margin-bottom:10px}
+    .stage{border-radius:16px;aspect-ratio:4/3;min-height:300px}
+    .stage .veil{padding:16px 14px}
+    .veil .ico{font-size:34px}
+    .veil h2{font-size:19px}
+    .veil p{font-size:12px;line-height:1.65}
+    .veil .hint{font-size:10.5px}
+    .veil .inner{gap:10px}
+    .bars{display:none}
+    .hud-bl #hudSize{display:none}
+    .hud-bl{flex-direction:column;align-items:flex-start}
+    .combo b{font-size:18px}
+    .panel{max-height:none;overflow:visible;padding-right:0;
+      -webkit-mask-image:none;mask-image:none}
+    .toolbar{gap:6px}
+    .tbtn{padding:8px 10px;font-size:11.5px}
+    .tbtn .k{display:none}
+    .toolbar .spacer{display:none}
+    footer{display:none}
+    main{gap:12px}
+    .card{padding:13px 14px}
+  }
+  kbd{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;
+    background:rgba(255,255,255,.07);border:1px solid var(--line);border-bottom-width:2px;
+    border-radius:4px;padding:0 4px;color:#b7bfd0;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="glyph">✋</div>
+      <div>手势魔法盒 <small>GESTURE MAGIC BOX</small></div>
+    </div>
+    <div class="badges">
+      <span class="badge" id="bdModel"><span class="pulse"></span>模型待命</span>
+      <span class="badge" id="bdHands">手 <b>0</b></span>
+      <span class="badge" id="bdFps">FPS <b>--</b></span>
+      <span class="badge">🔒 纯本地推理，画面不上传</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ 舞台 ============ -->
+    <section class="stage-wrap">
+      <div class="stage" id="stage">
+        <video id="video" playsinline autoplay muted></video>
+        <canvas id="fx" class="layer"></canvas>
+        <canvas id="overlay" class="layer"></canvas>
+
+        <div class="freeze" id="freezeLayer">
+          <canvas id="freezeCanvas"></canvas>
+          <div class="freeze-tag">✊ 画面已冻结 · 张开手掌 🖐 恢复</div>
+        </div>
+
+        <div class="hud hud-tl">
+          <div class="gesture-pill" id="gesturePill">
+            <div class="g-emoji" id="hudEmoji">🫥</div>
+            <div>
+              <div class="g-name" id="hudName">等待手势</div>
+              <div class="g-sub" id="hudSub">把手放进画面里</div>
+            </div>
+          </div>
+          <div class="bars">
+            <div class="bar-row"><span>置信度</span><div class="bar-track"><div class="bar-fill conf" id="hudConf"></div></div><b id="hudConfTxt">0%</b></div>
+            <div class="bar-row"><span>稳定度</span><div class="bar-track"><div class="bar-fill stab" id="hudStab"></div></div><b id="hudStabTxt">0%</b></div>
+          </div>
+        </div>
+
+        <div class="hud hud-tr">
+          <div class="combo" id="comboBox" style="opacity:.45"><span>点赞连击</span><b id="comboNum">0</b></div>
+          <div class="mini-stat" id="hudFps">渲染 -- fps</div>
+        </div>
+
+        <div class="hud hud-bl">
+          <div class="mini-stat" id="hudHint">👍 点赞 · ✌️ 烟花 · 👌 快门 · ✊ 冻结</div>
+          <div class="mini-stat" id="hudSize">--</div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+
+        <!-- 启动 / 报错遮罩 -->
+        <div class="veil" id="veil">
+          <div class="inner">
+            <div class="ico" id="veilIco">✨</div>
+            <h2 id="veilTitle">把摄像头借我一下</h2>
+            <p id="veilText">全部计算都在你的电脑里完成：手势识别使用 MediaPipe 手部 21 点模型，<br>画面不会离开本机，也不会上传任何一帧。</p>
+            <div class="loader" id="veilLoader" style="display:none"><i></i></div>
+            <div class="prog" id="veilProg">
+              <div class="track"><i id="veilProgFill"></i></div>
+              <div class="txt" id="veilProgTxt">准备中…</div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+              <button class="btn" id="btnStart">开启摄像头</button>
+              <button class="btn ghost" id="btnRetry" style="display:none">重试</button>
+            </div>
+            <p class="hint" id="veilHint">首次运行需要联网加载识别模型（约 8MB），之后浏览器会缓存。</p>
+            <div class="wx-tip" id="wxTip">微信内置浏览器通常拿不到摄像头权限：点右上角 <b>···</b> → <b>在浏览器打开</b> 就能正常用了。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="tbtn" id="btnShot">📸 截屏 <span class="k">S</span></button>
+        <button class="tbtn" id="btnMirror" aria-pressed="true">🪞 镜像 <span class="k">M</span></button>
+        <button class="tbtn" id="btnSkeleton" aria-pressed="true">🦴 骨架 <span class="k">B</span></button>
+        <button class="tbtn" id="btnTrail" aria-pressed="true">✨ 轨迹 <span class="k">T</span></button>
+        <div class="spacer"></div>
+        <button class="tbtn" id="btnShare" style="display:none" title="复制这个页面的链接发给别人">🔗 复制链接</button>
+        <button class="tbtn" id="btnReset">↺ 重置统计 <span class="k">R</span></button>
+        <button class="tbtn" id="btnFull">⛶ 全屏 <span class="k">F</span></button>
+      </div>
+    </section>
+
+    <!-- ============ 侧栏 ============ -->
+    <aside class="panel">
+      <div class="card">
+        <div class="card-head"><h3>当前手势</h3><span class="tagl" id="nowHandedness">未识别</span></div>
+        <div class="now">
+          <div class="big" id="nowEmoji">🫥</div>
+          <div class="meta">
+            <div class="nm" id="nowName">等待手势</div>
+            <div class="ds" id="nowDesc">手掌朝向镜头，距离 40–70cm 最稳</div>
+          </div>
+        </div>
+        <div class="conf-line">
+          <span style="font-size:10.5px;color:var(--dim);letter-spacing:.5px">置信度</span>
+          <div class="track"><div class="fill" id="nowConf"></div></div>
+          <em id="nowConfTxt">0%</em>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>手势 → 动作</h3><span class="tagl" id="mapCount">10 种</span></div>
+        <div class="map" id="mapList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>手势记录</h3><span class="tagl" id="histCount">0 次</span></div>
+        <div class="hist" id="hist">
+          <div class="hist-empty">还没有识别到手势。<br>先来一个 👍，看看会掉什么。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>数据</h3><span class="tagl">本次会话</span></div>
+        <div class="stats">
+          <div class="stat"><div class="v" id="stLikes">0</div><div class="l">点赞数</div></div>
+          <div class="stat"><div class="v" id="stShots">0</div><div class="l">抓拍帧</div></div>
+          <div class="stat"><div class="v" id="stGestures">0</div><div class="l">手势次数</div></div>
+          <div class="stat"><div class="v" id="stKinds">0</div><div class="l">手势种类</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>设置</h3><span class="tagl">即时生效</span></div>
+        <div class="set">
+          <div class="srow">
+            <div class="sl">音效反馈 <span>手势确认时轻响一声</span></div>
+            <div class="sw" id="swSound" data-on="1" role="switch" aria-checked="true"></div>
+          </div>
+          <div class="srow">
+            <div class="sl">双手模式 <span>同时追踪两只手</span></div>
+            <div class="sw" id="swBoth" data-on="1" role="switch" aria-checked="true"></div>
+          </div>
+          <div class="srow" style="display:block;padding-top:10px">
+            <div class="sl" style="margin-bottom:9px">识别灵敏度 <span>稳定性判据的帧数阈值</span></div>
+            <div class="togglerow" id="sensGroup">
+              <div class="chip" data-sens="5" data-on="0">稳（防误触）</div>
+              <div class="chip" data-sens="4" data-on="1">标准</div>
+              <div class="chip" data-sens="3" data-on="0">灵敏</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div>快捷键：<kbd>S</kbd> 截屏 · <kbd>M</kbd> 镜像 · <kbd>B</kbd> 骨架 · <kbd>T</kbd> 轨迹 · <kbd>R</kbd> 重置 · <kbd>F</kbd> 全屏</div>
+    <div>MediaPipe Tasks Vision · HandLandmarker (21 landmarks) · 全部推理在本机浏览器完成</div>
+  </footer>
+</div>
+
+<script type="module">
+/* =========================================================
+   手势魔法盒 —— 单文件手势识别应用
+   1) 摄像头 → 2) HandLandmarker 21 点 → 3) 几何规则判手势
+   4) 时序多数投票去抖 → 5) 触发特效 / 交互
+   ========================================================= */
+
+const $ = (id) => document.getElementById(id);
+
+/* ---------------- 手势字典 ---------------- */
+const G = {
+  none:      { emoji:'🫥', name:'未检测',   desc:'把手放进画面里',                    color:'#5d6478' },
+  thumbsUp:  { emoji:'👍', name:'点赞',     desc:'点亮爱心，按住还会连击',            color:'#ff4d6d' },
+  thumbsDown:{ emoji:'👎', name:'踩一下',   desc:'给画面打个负分',                    color:'#8b9dc3' },
+  victory:   { emoji:'✌️', name:'比耶',     desc:'放一场烟花庆祝',                    color:'#ffd166' },
+  fist:      { emoji:'✊', name:'握拳',     desc:'冻结画面 / 暂停',                   color:'#a0a0ff' },
+  palm:      { emoji:'🖐', name:'张开手掌', desc:'恢复画面，重置连击',                color:'#4ade80' },
+  point:     { emoji:'☝️', name:'食指指上', desc:'进入瞄准，准星跟随指尖',            color:'#38bdf8' },
+  ok:        { emoji:'👌', name:'OK',       desc:'按下快门，抓拍这一帧',              color:'#f472b6' },
+  ily:       { emoji:'🤟', name:'爱你',     desc:'下一场爱心雨',                      color:'#fb7185' },
+  shaka:     { emoji:'🤙', name:'六',       desc:'打个招呼，问声好',                  color:'#34d399' },
+  three:     { emoji:'3️⃣', name:'数字三',   desc:'撒一把彩带',                        color:'#fbbf24' },
+};
+const ORDER = ['thumbsUp','thumbsDown','victory','fist','palm','point','ok','ily','shaka','three'];
+
+/* ---------------- 状态 ---------------- */
+const S = {
+  mirror: true, skeleton: true, trail: true, sound: true, bothHands: true,
+  sens: 4,                 // 多数投票需要的最小票数（窗口 7 帧）
+  running: false, frozen: false,
+  likes: 0, shots: 0, gestures: 0, kinds: new Set(),
+  combo: 0, comboTimer: 0,
+  cur: 'none', conf: 0, stab: 0,
+  fps: 0, handCount: 0,
+  handedness: '—',
+  buf: [],                 // 时序缓冲
+  lastCommit: 0, commitLabel: null,
+  cooldown: {},            // 每种手势的冷却时间戳
+  trailPts: [],
+};
+
+/* ---------------- DOM ---------------- */
+const stage = $('stage'), video = $('video');
+const overlay = $('overlay'), fx = $('fx');
+const octx = overlay.getContext('2d'), fctx = fx.getContext('2d');
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+/* ---------------- 模型 ---------------- */
+const BASES = [
+  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',
+  'https://fastly.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',
+  'https://unpkg.com/@mediapipe/tasks-vision@0.10.14',
+];
+const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+
+let landmarker = null;
+let videoReady = false;
+let lastVideoTime = -1;
+
+const HAND_CONNECTIONS = [
+  [0,1],[1,2],[2,3],[3,4],
+  [0,5],[5,6],[6,7],[7,8],
+  [5,9],[9,10],[10,11],[11,12],
+  [9,13],[13,14],[14,15],[15,16],
+  [13,17],[17,18],[18,19],[19,20],
+  [0,17],
+];
+
+/* ---------------- 小工具 ---------------- */
+const clamp = (v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const lerp = (a,b,t)=>a+(b-a)*t;
+const sub = (a,b)=>({x:a.x-b.x, y:a.y-b.y, z:(a.z||0)-(b.z||0)});
+const dot = (a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+const len = (a)=>Math.hypot(a.x,a.y,a.z) || 1e-6;
+const unit = (a)=>{ const l=len(a); return {x:a.x/l,y:a.y/l,z:a.z/l}; };
+const dist = (a,b)=>Math.hypot(a.x-b.x, a.y-b.y, (a.z||0)-(b.z||0));
+
+/* 三点夹角余量：返回 1 = 完全伸直，0 = 直角弯曲，<0 = 折回 */
+function straightness(a,b,c){
+  return dot(unit(sub(b,a)), unit(sub(c,b)));
+}
+
+/* ---------------- 手势判定 ---------------- */
+const IDX = { wrist:0, thumb:[[1,2,3],[2,3,4]], index:[5,6,7,8], middle:[9,10,11,12], ring:[13,14,15,16], pinky:[17,18,19,20] };
+
+function fingerExtended(lm, chain, wrist, scale){
+  const [mcp,pip,dip,tip] = chain;
+  const s1 = straightness(lm[mcp], lm[pip], lm[dip]);
+  const s2 = straightness(lm[pip], lm[dip], lm[tip]);
+  const s = Math.min(s1, s2);
+  const dTip = dist(lm[tip], wrist);
+  const dPip = dist(lm[pip], wrist);
+  const reach = dTip / (dPip || 1e-6);
+  return { on: s > 0.22 && reach > 1.08, q: clamp((s - 0.1) / 0.7) * 0.6 + clamp((reach - 1.0) / 0.5) * 0.4 };
+}
+
+function thumbExtended(lm, wrist, scale){
+  // 两个判据任一成立即算张开：横向张开（远离小指掌根）或 纵向伸出（远离手腕）
+  const s = Math.min(straightness(lm[1], lm[2], lm[4]), straightness(lm[2], lm[3], lm[4]));
+  const lateral = dist(lm[4], lm[17]) / (dist(lm[2], lm[17]) || 1e-6);
+  const radial  = dist(lm[4], wrist)  / (dist(lm[2], wrist)  || 1e-6);
+  const on = s > 0.15 && (lateral > 1.18 || radial > 1.26);
+  const q = clamp(Math.max(lateral - 1.05, radial - 1.12) / 0.5);
+  return { on, q, lateral, radial, s };
+}
+
+/**
+ * 从 21 个关键点判定手势
+ * @returns {{label:string, conf:number}}
+ */
+function recognize(lm){
+  const wrist = lm[0];
+  const scale = dist(lm[0], lm[9]) || 1e-6;      // 手掌长度，做归一化尺度
+
+  const I = fingerExtended(lm, IDX.index,  wrist, scale);
+  const M = fingerExtended(lm, IDX.middle, wrist, scale);
+  const R = fingerExtended(lm, IDX.ring,   wrist, scale);
+  const P = fingerExtended(lm, IDX.pinky,  wrist, scale);
+  const T = thumbExtended(lm, wrist, scale);
+
+  const count = (I.on?1:0)+(M.on?1:0)+(R.on?1:0)+(P.on?1:0);
+
+  // —— OK：拇指尖与食指尖相贴，其余三指伸展
+  const pinch = dist(lm[4], lm[8]) / scale;
+  if (pinch < 0.55 && M.on && R.on && P.on && !I.on){
+    return { label:'ok', conf: clamp(0.80 + (0.55 - pinch) * 0.35, 0, 0.99) };
+  }
+
+  // —— 握拳
+  if (count === 0 && !T.on){
+    const q = 1 - (I.q + M.q + R.q + P.q) / 4;
+    return { label:'fist', conf: clamp(0.74 + q * 0.24, 0, 0.99) };
+  }
+
+  // —— 竖拇指（上 / 下）：只看拇指自身朝向，和手掌旋转无关
+  if (count === 0 && T.on){
+    const dirY = (lm[2].y - lm[4].y) / (dist(lm[2], lm[4]) || 1e-6);   // 1 = 笔直朝上，-1 = 朝下
+    if (dirY > 0.55)  return { label:'thumbsUp',   conf: clamp(0.80 + T.q * 0.18, 0, 0.99) };
+    if (dirY < -0.55) return { label:'thumbsDown', conf: clamp(0.78 + T.q * 0.18, 0, 0.99) };
+  }
+
+  // —— 张开手掌
+  if (count === 4){
+    const q = (I.q + M.q + R.q + P.q) / 4;
+    return { label:'palm', conf: clamp(0.78 + q * 0.2, 0, 0.99) };
+  }
+
+  // —— 比耶
+  if (count === 2 && I.on && M.on && !R.on && !P.on){
+    const q = (I.q + M.q) / 2;
+    return { label:'victory', conf: clamp(0.80 + q * 0.18, 0, 0.99) };
+  }
+
+  // —— 我爱你 / 六
+  if (T.on && I.on && P.on && !M.on && !R.on) return { label:'ily',   conf: 0.86 };
+  if (T.on && P.on && !I.on && !M.on && !R.on) return { label:'shaka', conf: 0.84 };
+
+  // —— 食指指上（拇指姿态不参与，避免"指着"时拇指稍微外张就失效）
+  if (count === 1 && I.on){
+    return { label:'point', conf: clamp(0.76 + I.q * 0.2, 0, 0.99) };
+  }
+
+  // —— 三根手指
+  if (count === 3 && I.on && M.on && R.on && !P.on) return { label:'three', conf: 0.82 };
+
+  return { label:'none', conf: 0 };
+}
+
+/* ---------------- 时序去抖 ---------------- */
+const WIN = 7;
+function pushAndVote(label){
+  S.buf.push(label);
+  if (S.buf.length > WIN) S.buf.shift();
+
+  const tally = Object.create(null);
+  for (const l of S.buf) if (l && l !== 'none') tally[l] = (tally[l] || 0) + 1;
+
+  let best = null, votes = 0;
+  for (const k in tally) if (tally[k] > votes){ votes = tally[k]; best = k; }
+
+  const need = S.sens;
+  const stab = best ? votes / WIN : 0;
+  if (best && votes >= need) return { label: best, stab };
+  return { label: 'none', stab };
+}
+
+/* ---------------- 坐标映射（含 cover 裁切 + 镜像） ---------------- */
+function mapper(){
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+  const scale = Math.max(sw / vw, sh / vh);
+  const dw = vw * scale, dh = vh * scale;
+  const ox = (sw - dw) / 2, oy = (sh - dh) / 2;
+  return (nx, ny) => {
+    let x = ox + nx * dw;
+    if (S.mirror) x = sw - x;
+    return { x, y: oy + ny * dh };
+  };
+}
+
+/* ---------------- 粒子 / 特效 ---------------- */
+const parts = [];
+function spawnHearts(x, y, n = 9, tint = '#ff4d6d'){
+  for (let i = 0; i < n; i++){
+    parts.push({
+      type:'heart', x: x + (Math.random()-.5)*40, y: y + (Math.random()-.5)*24,
+      vx:(Math.random()-.5)*1.5, vy:-1.6 - Math.random()*2.4,
+      g:-0.012, life:1, decay:0.0075 + Math.random()*0.004,
+      size:7 + Math.random()*11, rot:(Math.random()-.5)*0.6, vr:(Math.random()-.5)*0.05,
+      color: Math.random() < .35 ? '#ff8fa3' : tint,
+    });
+  }
+}
+function spawnSparks(x, y, n = 26, tint = '#ffd166'){
+  for (let i = 0; i < n; i++){
+    const a = (Math.PI*2*i)/n + Math.random()*0.4, sp = 2 + Math.random()*5.5;
+    parts.push({
+      type:'spark', x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
+      g:0.055, life:1, decay:0.012 + Math.random()*0.012,
+      size:1.6 + Math.random()*2.6, color: Math.random()<.5 ? tint : '#fff3c4',
+    });
+  }
+  parts.push({ type:'ring', x, y, r:6, vr:9, life:1, decay:0.03, color:tint, size:0 });
+}
+function spawnFireworks(){
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  for (let k = 0; k < 3; k++){
+    setTimeout(() => {
+      const x = sw*(0.2 + Math.random()*0.6), y = sh*(0.16 + Math.random()*0.42);
+      spawnSparks(x, y, 30, ['#ffd166','#f472b6','#5eead4','#a5b4fc'][k%4]);
+    }, k*160);
+  }
+}
+function spawnConfetti(n = 40){
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  const cols = ['#fbbf24','#f472b6','#5eead4','#a5b4fc','#fff'];
+  for (let i = 0; i < n; i++){
+    parts.push({
+      type:'confetti', x: Math.random()*sw, y: -12 - Math.random()*60,
+      vx:(Math.random()-.5)*1.8, vy:1.6+Math.random()*2.6, g:0.02,
+      life:1, decay:0.004 + Math.random()*0.003,
+      size:3+Math.random()*5, rot:Math.random()*Math.PI, vr:(Math.random()-.5)*0.22,
+      color: cols[(Math.random()*cols.length)|0],
+    });
+  }
+}
+function spawnBeam(x, y){
+  parts.push({ type:'beam', x, y, vx:0, vy:0, g:0, life:1, decay:0.05, color:'#38bdf8', size:0 });
+}
+
+function drawHeart(ctx, s){
+  ctx.beginPath();
+  ctx.moveTo(0, s*0.42);
+  ctx.bezierCurveTo(-s*1.05, -s*0.18, -s*0.52, -s*0.95, 0, -s*0.34);
+  ctx.bezierCurveTo(s*0.52, -s*0.95, s*1.05, -s*0.18, 0, s*0.42);
+  ctx.closePath();
+}
+
+function stepParticles(dt){
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  fctx.clearRect(0, 0, sw, sh);
+  for (let i = parts.length - 1; i >= 0; i--){
+    const p = parts[i];
+    p.life -= p.decay * dt * 60;
+    if (p.life <= 0){ parts.splice(i, 1); continue; }
+    p.x += p.vx * dt * 60; p.y += p.vy * dt * 60;
+    if (p.g !== undefined) p.vy += p.g * dt * 60;
+    if (p.vr) p.rot += p.vr * dt * 60;
+
+    const a = clamp(p.life, 0, 1);
+    fctx.save();
+    fctx.globalAlpha = a;
+    if (p.type === 'heart'){
+      fctx.translate(p.x, p.y);
+      fctx.rotate(p.rot);
+      fctx.shadowColor = p.color; fctx.shadowBlur = 14;
+      fctx.fillStyle = p.color;
+      drawHeart(fctx, p.size);
+      fctx.fill();
+    } else if (p.type === 'spark'){
+      fctx.translate(p.x, p.y);
+      fctx.shadowColor = p.color; fctx.shadowBlur = 12;
+      fctx.fillStyle = p.color;
+      fctx.beginPath(); fctx.arc(0, 0, p.size, 0, Math.PI*2); fctx.fill();
+    } else if (p.type === 'confetti'){
+      fctx.translate(p.x, p.y);
+      fctx.rotate(p.rot);
+      fctx.fillStyle = p.color;
+      fctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2);
+    } else if (p.type === 'ring'){
+      p.r += p.vr * dt * 60;
+      fctx.strokeStyle = p.color; fctx.lineWidth = 2.4; fctx.shadowColor = p.color; fctx.shadowBlur = 18;
+      fctx.beginPath(); fctx.arc(p.x, p.y, p.r, 0, Math.PI*2); fctx.stroke();
+    } else if (p.type === 'beam'){
+      const grd = fctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 46);
+      grd.addColorStop(0, 'rgba(56,189,248,.55)');
+      grd.addColorStop(1, 'rgba(56,189,248,0)');
+      fctx.fillStyle = grd;
+      fctx.beginPath(); fctx.arc(p.x, p.y, 46, 0, Math.PI*2); fctx.fill();
+    }
+    fctx.restore();
+  }
+  return { sw, sh };
+}
+
+/* ---------------- 绘制手部骨架 ---------------- */
+function drawHand(ctx, lm, map, color, label, isMain){
+  const pts = lm.map(p => map(p.x, p.y));
+
+  // 连接线
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = isMain ? 13 : 7;
+  ctx.globalAlpha = isMain ? 0.95 : 0.55;
+  ctx.lineWidth = isMain ? 2.6 : 2;
+  for (const [a, b] of HAND_CONNECTIONS){
+    ctx.beginPath();
+    ctx.moveTo(pts[a].x, pts[a].y);
+    ctx.lineTo(pts[b].x, pts[b].y);
+    ctx.stroke();
+  }
+  // 关节点
+  ctx.globalAlpha = 1;
+  for (let i = 0; i < pts.length; i++){
+    const tip = i === 4 || i === 8 || i === 12 || i === 16 || i === 20;
+    ctx.beginPath();
+    ctx.arc(pts[i].x, pts[i].y, tip ? (isMain ? 5.2 : 3.6) : (isMain ? 3 : 2.2), 0, Math.PI*2);
+    ctx.fillStyle = tip ? '#ffffff' : color;
+    ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+
+  // 手势名贴在手旁边
+  if (isMain && label && label !== 'none'){
+    const g = G[label] || G.none;
+    const ax = pts[0].x, ay = pts[0].y + 26;
+    ctx.font = '600 13px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+    const txt = `${g.emoji} ${g.name}`;
+    const w = ctx.measureText(txt).width + 18;
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = 'rgba(8,11,17,.72)';
+    const rx = clamp(ax - w/2, 6, stage.clientWidth - w - 6), ry = clamp(ay - 12, 6, stage.clientHeight - 34);
+    ctx.beginPath();
+    ctx.roundRect(rx, ry, w, 26, 9);
+    ctx.fill();
+    ctx.strokeStyle = color; ctx.globalAlpha = 0.6; ctx.lineWidth = 1; ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#fff';
+    ctx.fillText(txt, rx + 9, ry + 18);
+  }
+}
+
+/* ---------------- 轨迹 ---------------- */
+function pushTrail(pt){
+  S.trailPts.push({ x: pt.x, y: pt.y, t: performance.now() });
+  if (S.trailPts.length > 26) S.trailPts.shift();
+}
+function drawTrail(ctx){
+  const now = performance.now();
+  S.trailPts = S.trailPts.filter(p => now - p.t < 620);
+  if (S.trailPts.length < 2) return;
+  for (let i = 1; i < S.trailPts.length; i++){
+    const a = S.trailPts[i-1], b = S.trailPts[i];
+    const k = i / S.trailPts.length;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = `rgba(94,234,212,${0.06 + k*0.5})`;
+    ctx.lineWidth = 1 + k*4;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(94,234,212,.8)';
+    ctx.shadowBlur = 10;
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+}
+
+/* ---------------- 音效 ---------------- */
+let actx = null;
+function beep(kind){
+  if (!S.sound) return;
+  try{
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime;
+    const o = actx.createOscillator(), g = actx.createGain();
+    const map = { thumbsUp:[660,880], victory:[520,780], ok:[880,1320], fist:[300,220], palm:[420,620] };
+    const [f1, f2] = map[kind] || [520, 660];
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f1, t);
+    o.frequency.exponentialRampToValueAtTime(f2, t + 0.09);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.075, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + 0.22);
+  }catch(e){ /* 忽略音频异常 */ }
+}
+
+/* ---------------- UI 更新 ---------------- */
+function setGestureUI(label, conf, stab){
+  const g = G[label] || G.none;
+  $('hudEmoji').textContent = g.emoji;
+  $('hudName').textContent = g.name;
+  $('hudSub').textContent = g.desc;
+  $('nowEmoji').textContent = g.emoji;
+  $('nowName').textContent = g.name;
+  $('nowDesc').textContent = g.desc;
+  $('nowEmoji').style.borderColor = label === 'none' ? 'var(--line-strong)' : g.color + '99';
+  $('nowEmoji').style.boxShadow = label === 'none' ? 'none' : `0 0 28px -10px ${g.color}`;
+
+  const cp = Math.round(conf * 100), sp = Math.round(stab * 100);
+  $('nowConf').style.width = cp + '%';
+  $('nowConfTxt').textContent = cp + '%';
+  $('hudConf').style.width = cp + '%';
+  $('hudConfTxt').textContent = cp + '%';
+  $('hudStab').style.width = sp + '%';
+  $('hudStabTxt').textContent = sp + '%';
+
+  // 映射高亮
+  document.querySelectorAll('.map-item').forEach(el => {
+    el.classList.toggle('on', el.dataset.label === label);
+  });
+}
+
+// 映射列表
+const mapList = $('mapList');
+mapList.innerHTML = ORDER.map(l => {
+  const g = G[l];
+  return `<div class="map-item" data-label="${l}">
+    <span class="e">${g.emoji}</span>
+    <span class="n">${g.name}</span>
+    <span class="d">${g.desc}</span>
+    <span class="hit" data-hit="${l}">0</span>
+  </div>`;
+}).join('');
+$('mapCount').textContent = ORDER.length + ' 种';
+
+const hits = Object.create(null);
+function bumpHit(label){
+  hits[label] = (hits[label] || 0) + 1;
+  const el = document.querySelector(`[data-hit="${label}"]`);
+  if (el) el.textContent = hits[label];
+}
+
+function addHistory(label){
+  const g = G[label]; if (!g) return;
+  const box = $('hist');
+  const empty = box.querySelector('.hist-empty');
+  if (empty) empty.remove();
+  const row = document.createElement('div');
+  row.className = 'hrow';
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2,'0'), mm = String(d.getMinutes()).padStart(2,'0'), ss = String(d.getSeconds()).padStart(2,'0');
+  row.innerHTML = `<span class="he">${g.emoji}</span><span class="hdot"></span><span class="hn">${g.name}</span><span class="ht">${hh}:${mm}:${ss}</span>`;
+  box.prepend(row);
+  while (box.children.length > 10) box.lastElementChild.remove();
+  S.gestures++;
+  S.kinds.add(label);
+  $('histCount').textContent = S.gestures + ' 次';
+  $('stGestures').textContent = S.gestures;
+  $('stKinds').textContent = S.kinds.size;
+  bumpHit(label);
+}
+
+let toastTimer = 0;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 1250);
+}
+
+/* ---------------- 特效触发 ---------------- */
+function trigger(label, tipPt){
+  const now = performance.now();
+  const cd = { thumbsUp: 260, thumbsDown: 900, victory: 1500, fist: 900, palm: 900, ok: 1300, ily: 1600, shaka: 1200, three: 1100, point: 400 }[label] || 800;
+  if (S.cooldown[label] && now - S.cooldown[label] < cd) return;
+  S.cooldown[label] = now;
+
+  const x = tipPt ? tipPt.x : stage.clientWidth / 2;
+  const y = tipPt ? tipPt.y : stage.clientHeight / 2;
+
+  switch (label){
+    case 'thumbsUp':
+      spawnHearts(x, y, 10);
+      S.likes++; $('stLikes').textContent = S.likes;
+      S.combo++; $('comboNum').textContent = S.combo;
+      $('comboBox').style.opacity = 1;
+      if (S.combo >= 3) toast(`点赞连击 × ${S.combo} 🔥`); else toast('👍 收到一个赞');
+      beep('thumbsUp');
+      break;
+    case 'thumbsDown':
+      toast('👎 这个不行');
+      for (let i = 0; i < 8; i++)
+        parts.push({ type:'spark', x, y, vx:(Math.random()-.5)*3, vy:1+Math.random()*2.6, g:0.09, life:1, decay:0.02, size:3, color:'#64748b' });
+      break;
+    case 'victory':
+      spawnFireworks();
+      toast('✌️ 烟花走一个');
+      beep('victory');
+      break;
+    case 'fist':
+      if (!S.frozen){ freezeFrame(); toast('✊ 画面已冻结'); beep('fist'); }
+      break;
+    case 'palm':
+      if (S.frozen){ unfreeze(); toast('🖐 已恢复'); }
+      else toast('🖐 手掌张开 · 连击清零');
+      S.combo = 0; $('comboNum').textContent = 0; $('comboBox').style.opacity = 0.45;
+      beep('palm');
+      break;
+    case 'ok':
+      takeShot(true);
+      toast('👌 咔嚓，已保存');
+      beep('ok');
+      break;
+    case 'ily':
+      for (let i = 0; i < 3; i++) setTimeout(() => spawnHearts(stage.clientWidth*(0.2+Math.random()*0.6), stage.clientHeight*0.7, 8, '#fb7185'), i*140);
+      toast('🤟 爱你哟');
+      break;
+    case 'shaka':
+      spawnSparks(x, y, 14, '#34d399');
+      toast('🤙 嘿，你好');
+      break;
+    case 'three':
+      spawnConfetti(38);
+      toast('3️⃣ 彩带撒一把');
+      break;
+  }
+  addHistory(label);
+}
+
+/* ---------------- 冻结 / 截图 ---------------- */
+const freezeCanvas = $('freezeCanvas');
+function composite(mirror){
+  const sw = stage.clientWidth || 960, sh = stage.clientHeight || 540;
+  const outW = Math.round(sw * 2), outH = Math.round(sh * 2);
+  const cv = document.createElement('canvas');
+  cv.width = outW; cv.height = outH;
+  const c = cv.getContext('2d');
+
+  const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+  const scale = Math.max(outW / vw, outH / vh);
+  const dw = vw * scale, dh = vh * scale;
+  const ox = (outW - dw) / 2, oy = (outH - dh) / 2;
+
+  c.save();
+  if (mirror === undefined ? S.mirror : mirror){
+    c.translate(outW, 0); c.scale(-1, 1);
+  }
+  c.drawImage(video, ox, oy, dw, dh);
+  c.restore();
+
+  // overlay 与 stage 同尺寸（含 cover 裁切后的坐标系），直接整体拉伸即可精准对齐
+  try{ c.drawImage(overlay, 0, 0, outW, outH); }catch(e){}
+  return cv;
+}
+
+function freezeFrame(){
+  S.frozen = true;
+  const cv = composite(true);
+  freezeCanvas.width = cv.width; freezeCanvas.height = cv.height;
+  freezeCanvas.getContext('2d').drawImage(cv, 0, 0);
+  $('freezeLayer').classList.add('on');
+}
+function unfreeze(){
+  S.frozen = false;
+  $('freezeLayer').classList.remove('on');
+}
+
+function takeShot(fromGesture){
+  const cv = composite();
+  const c = cv.getContext('2d');
+  // 水印
+  const g = G[S.cur] || G.none;
+  const d = new Date();
+  const pad = (n)=>String(n).padStart(2,'0');
+  const stamp = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const fs = Math.round(cv.width / 42);
+  c.font = `600 ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;
+  const txt = `手势魔法盒 · ${g.emoji} ${g.name} · ${stamp}`;
+  const w = c.measureText(txt).width + fs * 2;
+  c.fillStyle = 'rgba(6,9,14,.62)';
+  c.beginPath();
+  c.roundRect(cv.width - w - fs, cv.height - fs*2.6, w, fs*1.9, fs*0.6);
+  c.fill();
+  c.fillStyle = 'rgba(255,255,255,.95)';
+  c.fillText(txt, cv.width - w - fs + fs*0.8, cv.height - fs*1.4);
+
+  // 闪光
+  for (let i = 0; i < 14; i++)
+    parts.push({ type:'spark', x: stage.clientWidth*(Math.random()), y: stage.clientHeight*Math.random(), vx:0, vy:0, g:0, life:1, decay:0.06, size:2.6, color:'#fff' });
+
+  const url = cv.toDataURL('image/png');
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `gesture-${d.getTime()}.png`;
+  document.body.appendChild(a); a.click(); a.remove();
+
+  S.shots++; $('stShots').textContent = S.shots;
+  if (fromGesture !== true) toast('📸 已保存截图');
+}
+
+/* ---------------- 主循环 ---------------- */
+let rafId = 0, lastFrameT = performance.now(), fpsAcc = 0, fpsFrames = 0;
+
+function loop(){
+  rafId = requestAnimationFrame(loop);
+  const now = performance.now();
+  const dt = Math.min((now - lastFrameT) / 1000, 0.1);
+  lastFrameT = now;
+
+  // 粒子
+  stepParticles(dt);
+
+  // 骨架层
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  if (overlay.width !== Math.round(sw*DPR) || overlay.height !== Math.round(sh*DPR)){
+    overlay.width = Math.round(sw*DPR); overlay.height = Math.round(sh*DPR);
+    fx.width = Math.round(sw*DPR); fx.height = Math.round(sh*DPR);
+    octx.setTransform(DPR,0,0,DPR,0,0);
+    fctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  octx.clearRect(0, 0, sw, sh);
+
+  if (S.running && videoReady && landmarker && video.currentTime !== lastVideoTime){
+    lastVideoTime = video.currentTime;
+    let res = null;
+    try{
+      res = landmarker.detectForVideo(video, now);
+    }catch(e){ /* 偶发丢帧忽略 */ }
+
+    if (res && res.landmarks && res.landmarks.length){
+      const hands = res.landmarks;
+      S.handCount = hands.length;
+      $('bdHands').innerHTML = `手 <b>${hands.length}</b>`;
+
+      const map = mapper();
+      const useHands = S.bothHands ? hands : [hands[0]];
+
+      // 选“主角手”：手掌面积最大
+      let mainIdx = 0, bestSize = -1;
+      hands.forEach((lm, i) => {
+        const sz = dist(lm[0], lm[9]);
+        if (sz > bestSize){ bestSize = sz; mainIdx = i; }
+      });
+
+      // 识别（只用主角手）
+      const mainLm = hands[mainIdx];
+      const raw = recognize(mainLm);
+      const voted = pushAndVote(raw.label);
+      if (voted.label !== 'none'){
+        S.cur = voted.label; S.conf = raw.label === voted.label ? raw.conf : raw.conf * 0.9; S.stab = voted.stab;
+      } else if (raw.label === 'none'){
+        S.cur = 'none'; S.conf = 0; S.stab = 0;
+      } else {
+        // 单帧识别到但票数不够：保留显示但不高亮
+        S.conf = raw.conf * 0.6; S.stab = voted.stab;
+      }
+
+      // 主角手 handedness
+      const hd = res.handedness && res.handedness[mainIdx] && res.handedness[mainIdx][0];
+      S.handedness = hd ? (hd.categoryName === 'Left' ? '左手' : '右手') : '—';
+      $('nowHandedness').textContent = S.handedness;
+
+      // 提交
+      if (voted.label !== 'none'){
+        if (voted.label !== S.commitLabel || now - S.lastCommit > 1600){
+          S.commitLabel = voted.label;
+          S.lastCommit = now;
+          const tipIdx = mainLm[8];
+          const tip = map(tipIdx.x, tipIdx.y);
+          trigger(voted.label, tip);
+        }
+      } else {
+        S.commitLabel = null;
+      }
+
+      // 轨迹
+      if (S.trail) pushTrail(map(mainLm[8].x, mainLm[8].y));
+
+      // 骨架
+      if (S.skeleton){
+        useHands.forEach((lm, i) => {
+          const isMain = (S.bothHands ? i : 0) === (S.bothHands ? mainIdx : 0);
+          const col = isMain ? (S.cur === 'none' ? '#5eead4' : (G[S.cur].color || '#5eead4')) : '#7c93b8';
+          drawHand(octx, lm, map, col, isMain ? (voted.label !== 'none' ? voted.label : 'none') : null, isMain);
+        });
+      }
+
+      // 指向：准星 + 光斑
+      if (S.cur === 'point'){
+        const tip = map(mainLm[8].x, mainLm[8].y);
+        spawnBeam(tip.x, tip.y);
+        octx.save();
+        octx.strokeStyle = '#38bdf8'; octx.lineWidth = 1.6;
+        octx.shadowColor = '#38bdf8'; octx.shadowBlur = 14;
+        octx.beginPath(); octx.arc(tip.x, tip.y, 22, 0, Math.PI*2); octx.stroke();
+        octx.beginPath(); octx.moveTo(tip.x-30, tip.y); octx.lineTo(tip.x-9, tip.y);
+        octx.moveTo(tip.x+9, tip.y); octx.lineTo(tip.x+30, tip.y);
+        octx.moveTo(tip.x, tip.y-30); octx.lineTo(tip.x, tip.y-9);
+        octx.moveTo(tip.x, tip.y+9); octx.lineTo(tip.x, tip.y+30);
+        octx.stroke();
+        octx.restore();
+      }
+
+      // 点赞持续连击
+      if (S.cur === 'thumbsUp' && S.commitLabel === 'thumbsUp'){
+        S.comboTimer += dt;
+        if (S.comboTimer > 0.42){
+          S.comboTimer = 0;
+          const tip = map(mainLm[8].x, mainLm[8].y);
+          spawnHearts(tip.x + (Math.random()-.5)*40, tip.y + (Math.random()-.5)*30, 4);
+          S.likes++; $('stLikes').textContent = S.likes;
+          S.combo++; $('comboNum').textContent = S.combo;
+          $('comboBox').style.opacity = 1;
+        }
+      } else {
+        S.comboTimer = 0;
+      }
+
+      setGestureUI(S.cur, S.conf, S.stab);
+      $('hudSize').textContent = `${hands.length} 只手 · 置信度取主角手`;
+
+    } else {
+      // 没有手
+      S.handCount = 0; S.buf.length = 0;
+      $('bdHands').innerHTML = '手 <b>0</b>';
+      if (S.cur !== 'none'){ S.cur = 'none'; S.conf = 0; S.stab = 0; S.commitLabel = null; setGestureUI('none', 0, 0); }
+      S.trailPts.length = 0;
+    }
+  }
+
+  // 轨迹（画在骨架之上）
+  if (S.trail) drawTrail(octx);
+
+  // FPS
+  fpsFrames++; fpsAcc += dt;
+  if (fpsAcc >= 0.5){
+    S.fps = Math.round(fpsFrames / fpsAcc);
+    $('bdFps').innerHTML = `FPS <b>${S.fps}</b>`;
+    $('hudFps').textContent = `视频 ${video.videoWidth}×${video.videoHeight} · ${S.fps} fps`;
+    fpsFrames = 0; fpsAcc = 0;
+  }
+}
+
+/* ---------------- 初始化 ---------------- */
+function veilShow(ico, title, text, hint, { loader = false, startBtn = false, retry = false, prog = false } = {}){
+  $('veilIco').textContent = ico;
+  $('veilTitle').textContent = title;
+  $('veilText').innerHTML = text;
+  $('veilHint').textContent = hint || '';
+  $('veilLoader').style.display = loader ? 'block' : 'none';
+  $('veilProg').classList.toggle('on', prog);
+  $('btnStart').style.display = startBtn ? 'inline-block' : 'none';
+  $('btnRetry').style.display = retry ? 'inline-block' : 'none';
+  $('veil').classList.remove('hide');
+}
+function veilHide(){ $('veil').classList.add('hide'); }
+function setProg(p, txt){
+  $('veilProgFill').style.width = Math.round(clamp(p) * 100) + '%';
+  $('veilProgTxt').textContent = txt || ('已下载 ' + Math.round(clamp(p) * 100) + '%');
+}
+
+async function loadLib(){
+  let lastErr = null;
+  for (const base of BASES){
+    try{
+      const mod = await import(base + '/vision_bundle.mjs');
+      return { mod, base };
+    }catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error('CDN 不可达');
+}
+
+/* 带进度的模型下载，顺带塞进浏览器缓存 */
+async function fetchModel(onProgress){
+  const res = await fetch(MODEL_URL, { mode: 'cors' });
+  if (!res.ok) throw new Error('模型下载失败 HTTP ' + res.status);
+  const total = Number(res.headers.get('content-length') || 0);
+  if (!res.body || !total || !res.body.getReader){
+    return new Uint8Array(await res.arrayBuffer());
+  }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let got = 0;
+  while (true){
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    onProgress && onProgress(got / total, got, total);
+  }
+  const out = new Uint8Array(got);
+  let off = 0;
+  for (const c of chunks){ out.set(c, off); off += c.length; }
+  return out;
+}
+
+async function initModel(){
+  $('bdModel').innerHTML = '<span class="pulse"></span>加载模型中';
+
+  setProg(0.04, '连接识别模型服务器…');
+  const { mod, base } = await loadLib();
+
+  setProg(0.08, '下载手部关键点模型…');
+  const modelBuf = await fetchModel((p) => {
+    setProg(0.08 + p * 0.6, `下载模型 ${Math.round(p * 100)}% · ${(p * 7.8).toFixed(1)} / 7.8 MB`);
+    $('bdModel').innerHTML = `<span class="pulse"></span>模型 ${Math.round(p*100)}%`;
+  });
+
+  setProg(0.72, '初始化推理引擎…');
+  const fileset = await mod.FilesetResolver.forVisionTasks(base + '/wasm');
+
+  const opts = (delegate) => ({
+    baseOptions: { modelAssetBuffer: modelBuf, delegate },
+    runningMode: 'VIDEO',
+    numHands: 2,
+    minHandDetectionConfidence: 0.55,
+    minHandPresenceConfidence: 0.55,
+    minTrackingConfidence: 0.55,
+  });
+
+  setProg(0.86, '预热 GPU 推理…');
+  try{
+    landmarker = await mod.HandLandmarker.createFromOptions(fileset, opts('GPU'));
+  }catch(e){
+    setProg(0.9, 'GPU 不可用，切换 CPU 推理…');
+    landmarker = await mod.HandLandmarker.createFromOptions(fileset, opts('CPU'));
+  }
+  setProg(1, '就绪');
+  $('bdModel').innerHTML = '<span class="pulse"></span>模型就绪';
+}
+
+async function initCamera(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    throw new Error('当前浏览器不支持摄像头访问（需要 Chrome / Edge 等现代浏览器）');
+  }
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+    audio: false,
+  });
+  video.srcObject = stream;
+  await video.play();
+  videoReady = true;
+}
+
+async function boot(){
+  $('btnStart').style.display = 'none';
+  veilShow('⚙️', '正在准备手势引擎', '第一次运行需要下载手部关键点模型（约 7.8MB），<br>浏览器会缓存到本地，下次打开几乎秒开。', '', { prog: true });
+  setProg(0, '准备中…');
+  try{
+    await Promise.all([initModel(), initCamera()]);
+    veilHide();
+    S.running = true;
+    $('bdModel').innerHTML = '<span class="pulse"></span>运行中';
+    toast('👋 抬起手试试：👍 ✌️ 👌 ✊');
+  }catch(err){
+    const msg = String(err && err.message || err);
+    if (/permission|denied|NotAllowed/i.test(msg)){
+      veilShow('🎥', '摄像头被拒绝了',
+        '浏览器需要摄像头权限才能识别手势。<br>请点击地址栏左侧的锁图标 → 摄像头 → 允许，然后重试。',
+        (isWeChat ? '微信内置浏览器通常屏蔽摄像头：点右上角 ··· → 在浏览器打开。' : msg),
+        { retry: true });
+    } else if (/getUserMedia|不支持|mediaDevices/i.test(msg)){
+      veilShow('🚫', '这个浏览器打不开摄像头', '请用 Chrome / Edge 打开，并确保页面通过 <b>https</b> 或 <b>http://localhost</b> 访问。', (isWeChat ? '微信内请点右上角 ··· → 在浏览器打开。' : msg), { retry: true });
+    } else {
+      veilShow('📡', '模型加载失败', '看起来是网络问题。请检查能否访问 cdn.jsdelivr.net 与 storage.googleapis.com，<br>或者改用手机热点重试。', msg, { retry: true });
+    }
+    console.error(err);
+  }
+}
+
+/* ---------------- 交互绑定 ---------------- */
+const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+const isShareable = location.protocol.startsWith('http') &&
+  !/^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/.test(location.hostname);
+
+if (isWeChat) $('wxTip').style.display = 'block';
+if (isShareable) $('btnShare').style.display = 'inline-flex';
+
+$('btnShare').addEventListener('click', async () => {
+  const url = location.origin + location.pathname;
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; }
+  catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch(_){}
+    ta.remove();
+  }
+  if (ok) toast('🔗 链接已复制，去粘贴给别人吧');
+  else window.prompt('复制这个链接分享给别人：', url);
+});
+
+$('btnStart').addEventListener('click', () => boot());
+$('btnRetry').addEventListener('click', () => boot());
+
+$('btnShot').addEventListener('click', () => takeShot());
+$('btnMirror').addEventListener('click', (e) => {
+  S.mirror = !S.mirror;
+  stage.classList.toggle('mirror-off', !S.mirror);
+  e.currentTarget.setAttribute('aria-pressed', String(S.mirror));
+});
+$('btnSkeleton').addEventListener('click', (e) => {
+  S.skeleton = !S.skeleton;
+  e.currentTarget.setAttribute('aria-pressed', String(S.skeleton));
+});
+$('btnTrail').addEventListener('click', (e) => {
+  S.trail = !S.trail;
+  e.currentTarget.setAttribute('aria-pressed', String(S.trail));
+  if (!S.trail) S.trailPts.length = 0;
+});
+$('btnReset').addEventListener('click', () => {
+  S.likes = S.shots = S.gestures = 0; S.kinds.clear(); S.combo = 0;
+  for (const k in hits) delete hits[k];
+  $('stLikes').textContent = 0; $('stShots').textContent = 0;
+  $('stGestures').textContent = 0; $('stKinds').textContent = 0;
+  $('comboNum').textContent = 0; $('comboBox').style.opacity = 0.45;
+  document.querySelectorAll('[data-hit]').forEach(el => el.textContent = '0');
+  $('histCount').textContent = '0 次';
+  $('hist').innerHTML = '<div class="hist-empty">还没有识别到手势。<br>先来一个 👍，看看会掉什么。</div>';
+  toast('统计已重置');
+});
+$('btnFull').addEventListener('click', () => {
+  if (!document.fullscreenElement) stage.requestFullscreen && stage.requestFullscreen();
+  else document.exitFullscreen && document.exitFullscreen();
+});
+
+// 开关
+function bindSwitch(id, key, after){
+  const el = $(id);
+  el.addEventListener('click', () => {
+    const on = el.dataset.on === '1' ? '0' : '1';
+    el.dataset.on = on;
+    el.setAttribute('aria-checked', on === '1');
+    S[key] = on === '1';
+    if (after) after(S[key]);
+  });
+}
+bindSwitch('swSound', 'sound');
+bindSwitch('swBoth', 'bothHands', (on) => {
+  if (!on) { S.buf.length = 0; }
+});
+
+$('sensGroup').addEventListener('click', (e) => {
+  const chip = e.target.closest('[data-sens]');
+  if (!chip) return;
+  document.querySelectorAll('#sensGroup .chip').forEach(c => c.dataset.on = '0');
+  chip.dataset.on = '1';
+  S.sens = Number(chip.dataset.sens);
+  S.buf.length = 0;
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 's'){ e.preventDefault(); takeShot(); }
+  else if (k === 'm'){ $('btnMirror').click(); }
+  else if (k === 'b'){ $('btnSkeleton').click(); }
+  else if (k === 't'){ $('btnTrail').click(); }
+  else if (k === 'r'){ $('btnReset').click(); }
+  else if (k === 'f'){ $('btnFull').click(); }
+});
+
+// 窗口尺寸变化时重置画布
+window.addEventListener('resize', () => {
+  if (overlay.width){ overlay.width = 0; fx.width = 0; }
+});
+
+// 兼容 roundRect
+if (!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r){
+    const rr = typeof r === 'number' ? [r,r,r,r] : r;
+    this.moveTo(x + rr[0], y);
+    this.arcTo(x + w, y, x + w, y + h, rr[1]);
+    this.arcTo(x + w, y + h, x, y + h, rr[2]);
+    this.arcTo(x, y + h, x, y, rr[3]);
+    this.arcTo(x, y, x + w, y, rr[0]);
+    this.closePath();
+    return this;
+  };
+}
+
+/* 启动渲染循环；等用户点“开启摄像头”后再连模型 */
+setGestureUI('none', 0, 0);
+loop();
+// 调试钩子：方便在控制台/自动化里单独验证手势规则
+window.__gestureDebug = { recognize, fingerExtended, thumbExtended, straightness, state: S, gestures: G };
+veilShow('✨', '把摄像头借我一下',
+  '全部计算都在你的电脑里完成：手势识别使用 MediaPipe 手部 21 点模型，<br>画面不会离开本机，也不会上传任何一帧。',
+  '首次运行需要联网加载识别模型（约 8MB），之后浏览器会缓存。',
+  { startBtn: true });
+</script>
+</body>
+</html>

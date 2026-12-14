@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317607a'/%3E%3Ctext x='16' y='23' font-size='17' fill='%23ffffff' text-anchor='middle' font-family='sans-serif'%3E%E9%A1%B9%3C/text%3E%3C/svg%3E">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>东苑食堂 · 楼层分层导览</title>
+<style>
+  :root{--bg:#eef3f6;--card:#fff;--ink:#18242e;--ink2:#5c6f80;--line:#dde6ed;
+        --brand:#17607a;--brand2:#0f8f86}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .top{max-width:900px;margin:0 auto;padding:44px 22px 0}
+  .back{color:var(--brand);text-decoration:none;font-size:14px}
+  .back:hover{text-decoration:underline}
+  h1{font-size:26px;margin:18px 0 6px;letter-spacing:.5px}
+  .sub{color:var(--ink2);font-size:14px;margin:0 0 30px}
+  .list{max-width:900px;margin:0 auto;padding:0 22px 70px;display:grid;gap:13px}
+  a.item{display:flex;align-items:center;gap:18px;background:var(--card);
+         border:1px solid var(--line);border-radius:12px;padding:20px 24px;
+         text-decoration:none;color:inherit;transition:.16s}
+  a.item:hover{border-color:#bcd6e2;box-shadow:0 6px 20px rgba(20,50,70,.09);transform:translateY(-1px)}
+  .fno{width:46px;height:46px;flex:0 0 46px;border-radius:10px;background:var(--brand);
+       color:#fff;display:flex;align-items:center;justify-content:center;
+       font-weight:700;font-size:15px;letter-spacing:.5px}
+  .item.whole .fno{background:var(--brand2)}
+  .txt{flex:1}
+  .txt b{display:block;font-size:16px;margin-bottom:3px;font-weight:650}
+  .txt span{font-size:13px;color:var(--ink2)}
+  .arrow{color:#b3c4d1;font-size:19px}
+  a.item:hover .arrow{color:var(--brand)}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="back" href="../">← 返回作业总览</a>
+  <h1>东苑食堂 · 楼层分层导览</h1>
+  <p class="sub">可先看整栋拼合，再逐层进入查看各层店铺与菜单。模型依据 CAD 图纸与实拍照片重建，二楼无图纸，为平面估建。</p>
+</div>
+<div class="list">
+  <a class="item whole" href="./building/">
+    <div class="fno">ALL</div>
+    <div class="txt"><b>整栋拼合导览</b><span>三层叠加、分层展开、单层剖视，可切换冬季雪景</span></div>
+    <div class="arrow">→</div>
+  </a>
+  <a class="item" href="./1f/">
+    <div class="fno">1F</div>
+    <div class="txt"><b>一楼 · 店铺与菜单</b><span>档口分布、餐位与通道关系</span></div>
+    <div class="arrow">→</div>
+  </a>
+  <a class="item" href="./2f/">
+    <div class="fno">2F</div>
+    <div class="txt"><b>二楼 · 店铺与菜单</b><span>平面估建版本，图上估位以橙色虚线标注</span></div>
+    <div class="arrow">→</div>
+  </a>
+  <a class="item" href="./3f/">
+    <div class="fno">3F</div>
+    <div class="txt"><b>三楼 · 店铺与菜单</b><span>依据三层 CAD 图纸复原</span></div>
+    <div class="arrow">→</div>
+  </a>
+</div>
+</body>
+</html>

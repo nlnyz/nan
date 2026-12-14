@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海经院东苑食堂 · 整栋三维模型导览</title>
+<style>
+  :root{
+    --bg:#f4f7fa; --card:#ffffff; --ink:#1b2733; --ink2:#5a6b7d;
+    --line:#e2e9f0; --brand:#17607a; --brand-soft:#e8f3f7;
+    --accent:#0f8f86; --warn:#b26a12; --warn-soft:#fff5e6;
+    --shadow:0 1px 2px rgba(27,39,51,.04),0 8px 24px rgba(27,39,51,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1360px;margin:0 auto;padding:0 24px}
+
+  /* top bar */
+  .topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .mark{width:34px;height:34px;border-radius:9px;background:var(--brand);flex:none;
+    display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700;letter-spacing:1px}
+  .brand-t{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-s{font-size:12px;color:var(--ink2);white-space:nowrap}
+  .top-actions{display:flex;align-items:center;gap:10px;flex:none}
+  .tag{font-size:12px;color:var(--ink2);background:var(--bg);border:1px solid var(--line);
+    border-radius:20px;padding:4px 11px}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;
+    padding:7px 13px;font-size:13px;cursor:pointer;font-family:inherit;transition:.15s}
+  .btn:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:#0f4c62;color:#fff}
+
+  /* hero */
+  .hero{padding:34px 0 22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:var(--accent);font-weight:700;margin-bottom:10px}
+  h1{font-size:29px;line-height:1.35;margin:0 0 10px;font-weight:750;letter-spacing:-.01em}
+  .lede{color:var(--ink2);max-width:820px;margin:0;font-size:14px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+  .stat b{display:block;font-size:24px;line-height:1.2;color:var(--brand);font-weight:750}
+  .stat span{font-size:12px;color:var(--ink2)}
+  .stat em{font-style:normal;font-size:12px;color:#8b9aab;display:block;margin-top:3px}
+
+  /* workspace */
+  .workspace{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start;margin-bottom:22px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+  .nav{padding:16px 12px;position:sticky;top:80px}
+  .nav h2{font-size:11px;letter-spacing:.1em;color:#8b9aab;margin:6px 8px 10px;font-weight:700}
+  .nav h2:not(:first-child){margin-top:20px}
+  .nav-item{display:block;width:100%;text-align:left;border:1px solid transparent;background:transparent;
+    border-radius:9px;padding:9px 11px;margin-bottom:4px;cursor:pointer;font-family:inherit;color:var(--ink);
+    transition:.15s}
+  .nav-item:hover{background:var(--bg)}
+  .nav-item.active{background:var(--brand-soft);border-color:#cfe6ee}
+  .nav-item .t{display:block;font-size:13.5px;font-weight:650}
+  .nav-item .d{display:block;font-size:11.5px;color:var(--ink2);margin-top:2px;line-height:1.5}
+  .nav-item.active .t{color:var(--brand)}
+  .nav-note{font-size:11.5px;color:#8b9aab;padding:12px 10px 2px;border-top:1px solid var(--line);margin-top:14px}
+
+  .viewer{overflow:hidden}
+  .vbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:11px 16px;border-bottom:1px solid var(--line);background:#fbfdfe}
+  .vtitle{font-size:13.5px;font-weight:650;display:flex;align-items:center;gap:9px;min-width:0}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+  .vdesc{font-size:12px;color:var(--ink2);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vactions{display:flex;gap:8px;flex:none}
+  .vactions a,.vactions button{font-size:12px;padding:5px 10px;border:1px solid var(--line);
+    border-radius:7px;background:#fff;color:var(--ink2);cursor:pointer;font-family:inherit;white-space:nowrap}
+  .vactions a:hover,.vactions button:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
+  .stage{position:relative;background:#eef2f6}
+  iframe{display:block;width:100%;height:660px;border:0;background:#fff}
+  .loading{position:absolute;inset:0;display:grid;place-items:center;background:#f7fafc;
+    color:var(--ink2);font-size:13px;transition:opacity .25s}
+  .loading.hidden{opacity:0;pointer-events:none}
+  .spin{width:22px;height:22px;border:2px solid #d6e2ea;border-top-color:var(--brand);
+    border-radius:50%;margin:0 auto 12px;animation:r .8s linear infinite}
+  @keyframes r{to{transform:rotate(360deg)}}
+
+  /* details sections */
+  .sections{padding-bottom:40px}
+  details.panel{margin-bottom:12px;overflow:hidden}
+  details.panel>summary{list-style:none;cursor:pointer;padding:15px 20px;font-size:14.5px;
+    font-weight:700;display:flex;align-items:center;gap:10px;user-select:none}
+  details.panel>summary::-webkit-details-marker{display:none}
+  details.panel>summary::before{content:"";width:6px;height:6px;border-right:2px solid var(--brand);
+    border-bottom:2px solid var(--brand);transform:rotate(-45deg);transition:.2s;flex:none;margin:0 3px}
+  details.panel[open]>summary::before{transform:rotate(45deg)}
+  details.panel>summary:hover{background:#fbfdfe}
+  .sbody{padding:2px 20px 20px;border-top:1px solid var(--line)}
+  .sbody>p{color:var(--ink2);margin:14px 0 10px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--ink2);font-weight:650;font-size:12px;background:#fbfdfe;white-space:nowrap}
+  td b{font-weight:650}
+  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;
+    background:var(--brand-soft);color:var(--brand);white-space:nowrap}
+  .pill.gray{background:#eef2f6;color:#6b7b8d}
+  .pill.warn{background:var(--warn-soft);color:var(--warn)}
+  .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+  .box{background:#fbfdfe;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .box h3{margin:0 0 6px;font-size:13.5px}
+  .box p,.box li{color:var(--ink2);font-size:12.5px;margin:4px 0}
+  .box ul{padding-left:18px;margin:6px 0 0}
+  .warn-list{background:var(--warn-soft);border:1px solid #f3e0c2}
+  .warn-list h3{color:var(--warn)}
+  .warn-list li::marker{color:var(--warn)}
+  .dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:14px}
+  .dl a{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;background:#fbfdfe;color:var(--ink);transition:.15s}
+  .dl a:hover{border-color:var(--brand);background:var(--brand-soft);text-decoration:none}
+  .dl .ic{width:32px;height:32px;border-radius:8px;background:#e5eef3;color:var(--brand);
+    display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+  .dl .n{font-size:12.5px;font-weight:650;display:block;line-height:1.4}
+  .dl .m{font-size:11px;color:var(--ink2)}
+  footer{color:#8b9aab;font-size:12px;text-align:center;padding:0 0 34px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#1b2733;
+    color:#fff;padding:10px 18px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;
+    transition:.25s;z-index:40;max-width:90vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media(max-width:900px){
+    .wrap{padding:0 14px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .workspace{grid-template-columns:1fr}
+    .nav{position:static;display:flex;flex-wrap:wrap;gap:6px}
+    .nav h2,.nav-note{width:100%;margin:8px 4px 2px}
+    .nav-item{width:auto;flex:1 1 160px}
+    iframe{height:520px}
+    .cols{grid-template-columns:1fr}
+    .brand-s,.tag{display:none}
+    h1{font-size:23px}
+    .vdesc{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="mark">DY</div>
+      <div>
+        <div class="brand-t">海经院东苑食堂 · 整栋三维模型</div>
+        <div class="brand-s">三层实景复建 / CAD 设计器 / SketchUp 源文件</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="tag">2026-11 · 现场采集版</span>
+      <button class="btn" id="copyLink">复制当前楼层链接</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">DONGYUAN CANTEEN · 3D ARCHIVE</div>
+    <h1>把整栋食堂搬进浏览器</h1>
+    <p class="lede">按楼层切换查看可交互的三维模型：拖动旋转、滚轮缩放、点选档口查看现场照片与菜单采集资料。所有模型与照片均已打包进本站，打开链接即可浏览，无需安装软件或登录。</p>
+    <div class="stats">
+      <div class="stat"><b>3</b><span>层实景模型</span><em>一层 / 二层 / 三层</em></div>
+      <div class="stat"><b>5</b><span>个可交互页面</span><em>含 CAD 设计器与基础模型</em></div>
+      <div class="stat"><b>360</b><span>张现场实拍照片</span><em>已内嵌至各楼层页面</em></div>
+      <div class="stat"><b>5</b><span>份 SKP 源文件</span><em>可下载继续编辑</em></div>
+    </div>
+  </section>
+
+  <div class="workspace">
+    <aside class="panel nav">
+      <h2>实景楼层模型</h2>
+      <button class="nav-item active" data-view="f1"><span class="t">一层 · 实景交互版</span><span class="d">1F CAD 毫米坐标 + 实拍门头贴图</span></button>
+      <button class="nav-item" data-view="f2"><span class="t">二层 · 实景交互版</span><span class="d">参考模型，F02 采集表布置档口</span></button>
+      <button class="nav-item" data-view="f3"><span class="t">三层 · 实景交互版</span><span class="d">以 01 号 CAD 为依据建模</span></button>
+      <h2>图纸与设计</h2>
+      <button class="nav-item" data-view="cad"><span class="t">CAD 三层设计器</span><span class="d">三层平面叠合与装修方案</span></button>
+      <button class="nav-item" data-view="base"><span class="t">一层 · 基础模型</span><span class="d">未贴实景照片的初版复建</span></button>
+      <div class="nav-note">提示：楼层页内可切换透视 / 正交投影、正俯视、室内视角，并开关店铺标注与房间标注图层。</div>
+    </aside>
+
+    <section class="panel viewer">
+      <div class="vbar">
+        <div class="vtitle"><span class="dot"></span><span id="vName">一层 · 实景交互版</span><span class="vdesc" id="vDesc"></span></div>
+        <div class="vactions">
+          <button id="reload">重新载入</button>
+          <a id="openNew" href="f1/index.html" target="_blank" rel="noopener">新窗口打开 ↗</a>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="loading" id="loading"><div style="text-align:center"><div class="spin"></div>正在载入三维模型与实拍资料…</div></div>
+        <iframe id="frame" src="f1/index.html" title="东苑食堂三维模型视口" allowfullscreen></iframe>
+      </div>
+    </section>
+  </div>
+
+  <section class="sections">
+
+    <details class="panel" open>
+      <summary>页面导览 · 每个页面里有什么</summary>
+      <div class="sbody">
+        <table>
+          <thead><tr><th>页面</th><th>主要内容</th><th>建模依据</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr><td><b>一层 · 实景交互版</b></td><td>主餐厅、后厨及北侧附属用房；门头采用实拍贴图；店内可查看档口全貌、招牌、菜单与采集记录</td><td>1F 装修主图 CAD 毫米坐标，铺地图灰白两色 800 水磨石面砖</td><td><span class="pill">实拍版</span></td></tr>
+            <tr><td><b>二层 · 实景交互版</b></td><td>档口与备餐区、公共餐区、楼梯；店铺目录含菜单、营业状态与采集资料</td><td>参考一楼与三楼轮廓估建，档口按 F02 现场相邻照片和采集表布置</td><td><span class="pill warn">参考模型</span></td></tr>
+            <tr><td><b>三层 · 实景交互版</b></td><td>全层家具设备、档口与备餐区；菜单价格与实拍附件来自 F03 条目</td><td>01 号 CAD 平面，家具设备按毫米坐标建模</td><td><span class="pill">实拍版</span></td></tr>
+            <tr><td><b>CAD 三层设计器</b></td><td>三层平面叠合、房间与档口命名、座位数量、装修分区（含二楼估建区）</td><td>装修主图 / 平面 CAD</td><td><span class="pill gray">设计工具</span></td></tr>
+            <tr><td><b>一层 · 基础模型</b></td><td>未贴实景照片的初版三维复建，含店铺目录、图层开关与模型精度说明</td><td>1F CAD 毫米坐标</td><td><span class="pill gray">初版留档</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <details class="panel" open>
+      <summary>数据来源、精度与待核对清单</summary>
+      <div class="sbody">
+        <p>模型以装修主图 CAD 的毫米坐标为平面基准，模型原点对应 CAD 坐标；标价、营业状态、实拍照片与测量草图来自 WPS 现场采集表。以下条目在各页面内也有标注，此处统一列出，便于分享时说明口径。</p>
+        <div class="cols">
+          <div class="box">
+            <h3>已落实的部分</h3>
+            <ul>
+              <li>一层平面含主餐厅、后厨及北侧附属用房，地砖按铺地图灰 / 白两类 800 水磨石面砖表达。</li>
+              <li>三层平面以 01 号 CAD 为依据，家具与设备按毫米坐标建模，菜单价格采用 F03 条目及两条楼层字段明确写为三层的补充记录。</li>
+              <li>一层有明确标注的档口宽度采用实拍测量草图；店面构件与实景吊顶参照现场照片复建。</li>
+              <li>采集时间集中在 2026-11-16 前后，各档口资料中含信息来源与小组互查情况。</li>
+            </ul>
+          </div>
+          <div class="box warn-list">
+            <h3>待核对 / 暂按估建</h3>
+            <ul>
+              <li>二层为参考模型：全层轮廓、公共餐区与楼梯参照一楼、三楼资料估建，尚缺本层独立 CAD。</li>
+              <li>橙色标签 / 橙色虚线标签表示图上估位，位置仍待现场量尺核对。</li>
+              <li>墙顶与普通吊顶、北侧附房与后厨吊顶高度为暂取值；楼梯踏步高度、柜体收口按图示比例建模。</li>
+              <li>照片遮挡处的构件深度、部分设备及灯带尺寸按可见比例估建。</li>
+              <li>安全指示图、音响监控图与立面索引缺少相应专业实体；机电层仅按平面点位和轮廓表达，竖向标高及完整线路待核对。</li>
+              <li>菜单与营业状态对应采集当天；一层部分采集链接需要登录，现场资料待补。站外 WPS 附件同理，未登录可能无法打开。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="panel">
+      <summary>浏览与操作提示</summary>
+      <div class="sbody">
+        <div class="cols">
+          <div class="box">
+            <h3>视口操作</h3>
+            <ul>
+              <li>左键拖动旋转，滚轮缩放，右键拖动或 Shift + 拖动平移。</li>
+              <li>键盘方向键可旋转视角；「重置视角」回到默认机位。</li>
+              <li>「正俯视」切到平面视角核对布局；「透视投影」可切换为正交投影。</li>
+              <li>「主餐厅 / 后厨与附房 / 档口和备餐区 / 室内视角」可快速定位。</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>资料查看</h3>
+            <ul>
+              <li>点选模型中的店铺标注，或直接在「店铺目录」里搜索档口号 / 位置。</li>
+              <li>弹出的店铺信息中含现场照片、菜单照片、招牌与左右关系照片、测量草图等采集记录。</li>
+              <li>「显示图层」可开关店铺标注、房间标注等图层，避免标注遮挡模型。</li>
+              <li>首次打开楼层页需载入三维数据与照片，请稍候数秒；手机端建议横屏并用「新窗口打开」。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="panel" open>
+      <summary>SketchUp 源文件下载</summary>
+      <div class="sbody">
+        <p>需要继续修改模型可下载 .skp 文件，用 SketchUp 打开。浏览器里的三维页面本身不依赖这些文件。</p>
+        <div class="dl">
+          <a href="models/dongyuan-whole-building.skp" download><span class="ic">SKP</span><span><span class="n">整栋模型</span><span class="m">三层合并 · 约 28.6 MB</span></span></a>
+          <a href="models/dongyuan-f1-real.skp" download><span class="ic">SKP</span><span><span class="n">一层 · 实景模型</span><span class="m">含实拍贴图 · 约 13.3 MB</span></span></a>
+          <a href="models/dongyuan-f2-real.skp" download><span class="ic">SKP</span><span><span class="n">二层 · 实景模型</span><span class="m">参考模型 · 约 7.1 MB</span></span></a>
+          <a href="models/dongyuan-f3-real.skp" download><span class="ic">SKP</span><span><span class="n">三层 · 实景模型</span><span class="m">含实拍贴图 · 约 7.9 MB</span></span></a>
+          <a href="models/dongyuan-f1-basic.skp" download><span class="ic">SKP</span><span><span class="n">一层 · 基础模型</span><span class="m">初版留档 · 约 4.9 MB</span></span></a>
+        </div>
+      </div>
+    </details>
+
+    <details class="panel">
+      <summary>关于这次打包与分享</summary>
+      <div class="sbody">
+        <div class="cols">
+          <div class="box">
+            <h3>打包说明</h3>
+            <ul>
+              <li>五个页面均为自包含 HTML（三维引擎与门头贴图已内嵌），不依赖外部 CDN，断网也能打开。</li>
+              <li>360 张现场照片为适配网页浏览做了等比缩放与压缩，最长边 1600 像素；原始高清照片仍保留在本地采集文件夹，未做改动。</li>
+              <li>所有页面与资源路径均为纯英文，避免分享时链接乱码。</li>
+              <li>楼层链接支持锚点，例如链接末尾加 #f2 可直接打开二层。</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>引用时建议注明</h3>
+            <ul>
+              <li>成果名称：海经院东苑食堂三层三维复建与现场采集资料。</li>
+              <li>二层为参考模型、部分档口为图上估位，正式使用前请现场复核。</li>
+              <li>菜单价格与营业状态仅代表采集当天，不作为当前经营信息。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </details>
+
+  </section>
+
+  <footer>海经院东苑食堂 · 整栋三维模型导览　|　现场采集与三维复建成果　|　2026-11</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var views = {
+    f1:  {src:'f1/index.html',   name:'一层 · 实景交互版', desc:'1F CAD 毫米坐标建模，门头采用实拍贴图'},
+    f2:  {src:'f2/index.html',   name:'二层 · 实景交互版', desc:'参考模型，档口按 F02 采集表布置'},
+    f3:  {src:'f3/index.html',   name:'三层 · 实景交互版', desc:'以 01 号 CAD 为依据，家具设备按毫米坐标建模'},
+    cad: {src:'cad/index.html',  name:'CAD 三层设计器',   desc:'三层平面叠合与装修分区方案'},
+    base:{src:'base/index.html', name:'一层 · 基础模型',   desc:'未贴实景照片的初版三维复建'}
+  };
+  var frame = document.getElementById('frame');
+  var loading = document.getElementById('loading');
+  var openNew = document.getElementById('openNew');
+  var toast = document.getElementById('toast');
+  var current = 'f1';
+  var toastTimer;
+
+  function say(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2600);
+  }
+
+  function load(key, fresh){
+    if(!views[key]) key = 'f1';
+    current = key;
+    var v = views[key];
+    document.getElementById('vName').textContent = v.name;
+    document.getElementById('vDesc').textContent = v.desc;
+    openNew.href = v.src;
+    loading.classList.remove('hidden');
+    var items = document.querySelectorAll('.nav-item');
+    for(var i=0;i<items.length;i++){
+      items[i].classList.toggle('active', items[i].getAttribute('data-view') === key);
+    }
+    if(fresh || frame.getAttribute('src') !== v.src) frame.src = v.src;
+    else frame.contentWindow.location.reload();
+    history.replaceState(null, '', '#' + key);
+  }
+
+  var items = document.querySelectorAll('.nav-item');
+  for(var i=0;i<items.length;i++){
+    items[i].addEventListener('click', function(){
+      load(this.getAttribute('data-view'), true);
+    });
+  }
+  frame.addEventListener('load', function(){ loading.classList.add('hidden'); });
+  document.getElementById('reload').addEventListener('click', function(){ load(current, false); });
+
+  document.getElementById('copyLink').addEventListener('click', function(){
+    var url = new URL(views[current].src, location.href).href;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){ say('已复制：' + url); },
+        function(){ window.prompt('复制此链接：', url); });
+    } else {
+      window.prompt('复制此链接：', url);
+    }
+  });
+
+  var hash = location.hash.replace('#','');
+  if(views[hash]) load(hash, true);
+  else history.replaceState(null, '', '#f1');
+})();
+</script>
+</body>
+</html>

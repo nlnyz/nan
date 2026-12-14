@@ -1,0 +1,124 @@
+diff --git a/packages/editor/src/main.ts b/packages/editor/src/main.ts
+index f2c0d61..97069d1 100644
+--- a/packages/editor/src/main.ts
++++ b/packages/editor/src/main.ts
+@@ -26,7 +26,7 @@ async function main() {
+ 
+     app.mount('#app');
+ 
+-    if (import.meta.env.PROD){
++    if (import.meta.env.PROD && !location.hash.startsWith("#/editor/dongyuan-1f")){
+         DisableDevtool({
+             clearLog:true
+         });
+diff --git a/packages/editor/src/views/editor/index.vue b/packages/editor/src/views/editor/index.vue
+index c8dc1e9..3a28df2 100644
+--- a/packages/editor/src/views/editor/index.vue
++++ b/packages/editor/src/views/editor/index.vue
+@@ -1,9 +1,10 @@
+ <script lang="ts" setup>
+ 	import { ref, onMounted, nextTick, provide } from "vue";
+-	import { Hooks, App, defaultProjectInfo } from "@astral3d/engine";
++	import { Hooks, App, Loader, defaultProjectInfo } from "@astral3d/engine";
+ 	import * as Layout from "./layouts";
+ 	import { connectWebSocket } from "@/hooks/useWebSocket";
+ 	import { useRoute } from "vue-router";
++	import { Color, DirectionalLight, HemisphereLight } from "three";
+ 	import { fetchGetOneScene } from "@/http/api/scenes";
+ 	import { t } from "@/language";
+ 	import { initializeConfig } from "@/utils/storage/config";
+@@ -13,6 +14,8 @@
+ 
+ 	initializeConfig(App.storage);
+ 
++	const route = useRoute();
++	const localCanteen = route.params.id === "dongyuan-1f";
+ 	const initLoading = ref(true);
+ 	const siderWidth = ref(300);
+ 
+@@ -24,14 +27,18 @@
+ 
+ 	onMounted(() => {
+ 		// 启动websocket连接
+-		connectWebSocket(import.meta.env.VITE_GLOB_SOCKET_URL);
++		if (!localCanteen) connectWebSocket(import.meta.env.VITE_GLOB_SOCKET_URL);
+ 
+ 		init();
+ 	});
+ 
+ 	async function init() {
+ 		// 获取路由参数
+-		const id = useRoute().params.id as string;
++		const id = route.params.id as string;
++		if (localCanteen) {
++			await openLocalCanteen();
++			return;
++		}
+ 		if (id) {
+ 			const res = await fetchGetOneScene(id);
+ 
+@@ -53,6 +60,42 @@
+ 		}
+ 	}
+ 
++	async function openLocalCanteen() {
++		const info = { ...defaultInfo.sceneInfo, name: "东苑食堂一层" };
++		sceneInfo.value = info;
++		App.project.setKey("sceneInfo", info);
++		document.title = "东苑食堂一层 · Astral3D Editor";
++		initLoading.value = false;
++		await nextTick();
++
++		try {
++			const response = await fetch("/dongyuan/model.glb");
++			if (!response.ok) throw new Error("找不到一层模型");
++			const file = new File([await response.blob()], "东苑食堂一层.glb", { type: "model/gltf-binary" });
++			const models = await Loader.loadFiles([file], undefined);
++			const building = models[0];
++			if (!building) throw new Error("模型中没有场景对象");
++			const ambient = new HemisphereLight(0xf7fffa, 0x91a197, 2.0);
++			ambient.name = "环境光";
++			const sunlight = new DirectionalLight(0xfff2df, 2.15);
++			sunlight.position.set(-33, 65, 22);
++			sunlight.name = "展示主光";
++			App.scene.add(ambient, sunlight);
++			App.scene.background = new Color(0xe7ebe5);
++			for (const group of building.children[0]?.children ?? []) {
++				if (group.userData.cutaway === "hide") group.visible = false;
++			}
++			await window.viewer.modules.controls.setLookAt(37, 75, 86, 6.3, 0, 0.3, false);
++			Hooks.useDispatchSignal("sceneLoadComplete");
++			window.$message?.success("已载入东苑食堂一层");
++			document.documentElement.dataset.dongyuan = "ready";
++		} catch (error) {
++			App.log.error(String(error));
++			window.$message?.error("东苑食堂一层载入失败");
++			document.documentElement.dataset.dongyuan = "failed";
++		}
++	}
++
+ 	//拉取场景
+ 	function getScene(sceneInfo) {
+ 		// 如果创建的是空场景则无场景包
+diff --git a/packages/editor/vite.config.ts b/packages/editor/vite.config.ts
+index 623db35..9abdc77 100644
+--- a/packages/editor/vite.config.ts
++++ b/packages/editor/vite.config.ts
+@@ -38,7 +38,7 @@ export default defineConfig(async ({mode, command}) => {
+ 
+     // 为@monaco-editor定义define
+     const define:any = {
+-        "process.env": process.env
++        "process.env.NODE_ENV": JSON.stringify(mode)
+     };
+     if (mode === "development") {
+         dotenv.config({ path: ".env.development" });
+@@ -85,7 +85,7 @@ export default defineConfig(async ({mode, command}) => {
+                 resolvers: [NaiveUiResolver()]
+             }),
+             // 本地开发https证书
+-            mkcert(),
++            ...(process.env.DONGYUAN_LOCAL === "1" ? [] : [mkcert()]),
+             viteStaticCopy({
+                 targets: [
+                     { src: 'node_modules/@astral3d/engine/dist/libs/*', dest: 'assets/libs' }

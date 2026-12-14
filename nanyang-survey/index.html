@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317607a'/%3E%3Ctext x='16' y='23' font-size='17' fill='%23ffffff' text-anchor='middle' font-family='sans-serif'%3E%E9%A1%B9%3C/text%3E%3C/svg%3E">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>南洋小吃街 · 调研数据表</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#fff; --ink:#1b2733; --ink2:#5a6b7d; --line:#e3eaf1;
+    --brand:#17607a; --brand-soft:#e8f3f7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:linear-gradient(135deg,#17607a,#0f8f86);color:#fff;padding:38px 28px 30px}
+  .wrap{max-width:1080px;margin:0 auto}
+  header h1{margin:0 0 8px;font-size:26px;letter-spacing:.5px}
+  header p{margin:0;opacity:.88;font-size:14px}
+  .files{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 0}
+  .files a{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);
+           color:#fff;text-decoration:none;padding:9px 16px;border-radius:8px;font-size:13.5px}
+  .files a:hover{background:rgba(255,255,255,.28)}
+  main{max-width:1080px;margin:0 auto;padding:26px 20px 60px}
+  .doc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:30px 34px;
+       box-shadow:0 1px 3px rgba(20,50,70,.05)}
+  .doc h1{font-size:22px;margin:0 0 18px;padding-bottom:12px;border-bottom:2px solid var(--brand-soft)}
+  .doc h2{font-size:18px;margin:30px 0 12px;color:var(--brand)}
+  .doc h3{font-size:15.5px;margin:22px 0 10px;color:#2b3d4d}
+  .doc blockquote{margin:14px 0;padding:10px 16px;background:#f7fafc;border-left:3px solid var(--brand);
+                  color:var(--ink2);font-size:13.5px}
+  .doc table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13px;
+             display:block;overflow-x:auto;white-space:nowrap}
+  .doc th,.doc td{border:1px solid var(--line);padding:7px 11px;text-align:left}
+  .doc th{background:var(--brand-soft);color:#14505f;font-weight:600}
+  .doc tr:nth-child(even) td{background:#fafcfd}
+  .loading{color:var(--ink2);text-align:center;padding:40px 0}
+  .back{display:inline-block;margin-bottom:18px;color:var(--brand);text-decoration:none;font-size:14px}
+  .back:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>南洋小吃街 · 实地调研数据表</h1>
+    <p>项目先导课 · 课堂任务一：梳理数据与调研流程，明确字段并制作调研数据表格</p>
+    <div class="files">
+      <a href="南洋小吃街调研数据表.xlsx" download>下载原始 xlsx</a>
+      <a href="南洋小吃街调研数据表_全量导出.md" download>下载全量导出 md</a>
+      <a href="南洋小吃街调研数据表_全量导出.json" download>下载 JSON</a>
+    </div>
+  </div>
+</header>
+<main>
+  <a class="back" href="../">← 返回作业总览</a>
+  <div class="doc" id="doc"><div class="loading">正在载入数据表…</div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script>
+(async function(){
+  const box = document.getElementById('doc');
+  try {
+    const res = await fetch('南洋小吃街调研数据表_全量导出.md', {cache:'no-cache'});
+    if (!res.ok) throw new Error(res.status);
+    const md = await res.text();
+    if (typeof marked === 'undefined') throw new Error('marked unavailable');
+    box.innerHTML = marked.parse(md);
+  } catch (e) {
+    box.innerHTML = '<p class="loading">Markdown 预览加载失败（' + e.message +
+      '）。请直接<a href="南洋小吃街调研数据表_全量导出.md">下载 md 文件</a>查看，' +
+      '或下载上方的 xlsx 原表。</p>';
+  }
+})();
+</script>
+</body>
+</html>
